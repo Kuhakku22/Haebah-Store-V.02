@@ -283,17 +283,75 @@ html[data-theme="dark"] .text-haebah { color: #F2DFBA; }
   scrollbar-width: none;
 }
 
-/* Login Screen & Keypad PIN */
-.login-overlay {
-  background: var(--bg-app);
+/* Login Cover & Centered Luxury Pop-up Modal */
+.login-cover {
+  background: radial-gradient(circle at 50% 42%, #241D18 0%, #120E0B 68%, #090706 100%);
   animation: fadeSlideIn 0.25s ease-out;
 }
-.login-hero-panel {
-  background: radial-gradient(circle at 50% 35%, #2D221B 0%, #16100D 75%, #0E0A08 100%);
+.login-gold-btn {
+  background: linear-gradient(135deg, #E7C682 0%, #C89D54 50%, #A97B2F 100%);
+  color: #1A110B;
+  box-shadow: 0 10px 30px rgba(200, 157, 84, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
 }
+.login-gold-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 36px rgba(200, 157, 84, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.login-gold-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.login-popup-card {
+  background: rgba(255, 252, 247, 0.97);
+  border: 1px solid rgba(200, 157, 84, 0.42);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-theme="dark"] .login-popup-card {
+  background: rgba(26, 18, 14, 0.96);
+  border: 1px solid rgba(200, 157, 84, 0.38);
+}
+
+/* Elegant Segmented Login Tab */
+.login-tab-track {
+  background: #F1E9DF;
+  border: 1px solid #E3D6C6;
+  padding: 4px;
+  border-radius: 14px;
+}
+html[data-theme="dark"] .login-tab-track {
+  background: #130D0A;
+  border-color: #3A2A22;
+}
+.login-tab-btn {
+  border-radius: 10px;
+  color: #6B5C52;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-theme="dark"] .login-tab-btn {
+  color: #A69586;
+}
+.login-tab-btn.active-owner {
+  background: linear-gradient(135deg, #3B281E 0%, #563B2C 100%);
+  color: #F6DFB1;
+  box-shadow: 0 4px 14px rgba(59, 40, 30, 0.28), inset 0 1px 0 rgba(232, 208, 160, 0.25);
+}
+html[data-theme="dark"] .login-tab-btn.active-owner {
+  background: linear-gradient(135deg, #D5AA5C 0%, #A97D32 100%);
+  color: #1A110B;
+  box-shadow: 0 4px 16px rgba(200, 157, 84, 0.32);
+}
+.login-tab-btn.active-staff {
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+  color: #ECFDF5;
+  box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);
+}
+
 .pin-dot {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border-radius: 999px;
   border: 2px solid var(--border-strong);
   background: transparent;
@@ -318,11 +376,11 @@ html[data-theme="dark"] .text-haebah { color: #F2DFBA; }
 }
 .keypad-btn:hover {
   background: var(--bg-surface-hover);
-  border-color: rgba(200, 157, 84, 0.55);
+  border-color: rgba(200, 157, 84, 0.6);
 }
 .keypad-btn:active {
   transform: scale(0.93);
-  background: rgba(200, 157, 84, 0.22);
+  background: rgba(200, 157, 84, 0.24);
 }
 
 @keyframes pinShake {
