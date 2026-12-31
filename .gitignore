@@ -1,0 +1,15 @@
+# Dependencies & build
+node_modules/
+.vercel/
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
