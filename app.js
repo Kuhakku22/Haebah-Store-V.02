@@ -258,6 +258,7 @@
   let modalSelectedRole = state.role;
   let mobileCartOpen = false;
   let isAuthenticated = false;
+  let loginPopupOpen = false;
   let loginSelectedRole = 'owner';
   let loginPinBuffer = '';
 
@@ -292,26 +293,19 @@
   function updateLoginUI() {
     const ownerBtn = document.getElementById('loginRoleOwnerBtn');
     const staffBtn = document.getElementById('loginRoleStaffBtn');
-    const ownerCheck = document.getElementById('loginOwnerCheck');
-    const staffCheck = document.getElementById('loginStaffCheck');
+    const roleHint = document.getElementById('loginRoleHintText');
     const staffWrap = document.getElementById('loginStaffNameWrap');
     const hintEl = document.getElementById('loginDefaultHint');
 
     if (loginSelectedRole === 'owner') {
-      ownerBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50/70 transition flex flex-col gap-1.5 shadow-sm';
-      staffBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-300 transition flex flex-col gap-1.5';
-      ownerCheck.classList.remove('hidden');
-      ownerCheck.classList.add('flex');
-      staffCheck.classList.add('hidden');
-      staffCheck.classList.remove('flex');
+      ownerBtn.className = 'login-tab-btn active-owner py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5';
+      staffBtn.className = 'login-tab-btn py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5';
+      if (roleHint) roleHint.textContent = 'Akses penuh: POS, HPP, Master Produk & Akuntansi';
       staffWrap.classList.add('hidden');
     } else {
-      ownerBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-300 transition flex flex-col gap-1.5';
-      staffBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 transition flex flex-col gap-1.5 shadow-sm';
-      staffCheck.classList.remove('hidden');
-      staffCheck.classList.add('flex');
-      ownerCheck.classList.add('hidden');
-      ownerCheck.classList.remove('flex');
+      ownerBtn.className = 'login-tab-btn py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5';
+      staffBtn.className = 'login-tab-btn active-staff py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5';
+      if (roleHint) roleHint.textContent = 'Akses operasional: Kasir POS, Rekap Harga & Cek Stok';
       staffWrap.classList.remove('hidden');
     }
 
@@ -326,6 +320,30 @@
       }
     }
 
+    renderLoginPinDots(false);
+  }
+
+  function openLoginPopup() {
+    loginPopupOpen = true;
+    loginPinBuffer = '';
+    document.getElementById('loginPinError').classList.add('hidden');
+    const popup = document.getElementById('loginPopupModal');
+    if (popup) {
+      popup.classList.remove('hidden');
+      popup.classList.add('flex');
+    }
+    updateLoginUI();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function closeLoginPopup() {
+    loginPopupOpen = false;
+    loginPinBuffer = '';
+    const popup = document.getElementById('loginPopupModal');
+    if (popup) {
+      popup.classList.add('hidden');
+      popup.classList.remove('flex');
+    }
     renderLoginPinDots(false);
   }
 
@@ -355,12 +373,14 @@
     document.getElementById('mobileBottomNav').classList.add('hidden');
     document.getElementById('mobileFloatingCartBar').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
+    closeLoginPopup();
     updateLoginUI();
     if (typeof lucide !== 'undefined') lucide.createIcons();
   }
 
   function enterAppAfterAuth() {
     isAuthenticated = true;
+    closeLoginPopup();
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appShell').classList.remove('hidden');
     document.getElementById('appShell').classList.add('flex');
@@ -2501,7 +2521,11 @@
     document.getElementById('sidebarLogoutBtn').addEventListener('click', lockAndLogout);
     document.getElementById('topLogoutBtn').addEventListener('click', lockAndLogout);
 
-    // Login Screen listeners
+    // Login Cover & Pop-up Modal listeners
+    document.getElementById('openLoginPopupBtn').addEventListener('click', openLoginPopup);
+    document.getElementById('closeLoginPopupBtn').addEventListener('click', closeLoginPopup);
+    document.getElementById('loginPopupBackdrop').addEventListener('click', closeLoginPopup);
+
     document.getElementById('loginRoleOwnerBtn').addEventListener('click', () => {
       loginSelectedRole = 'owner';
       loginPinBuffer = '';
@@ -2750,9 +2774,16 @@
       showToast(`Beban ${rp(amount)} berhasil dicatat ke Jurnal PSAK EMKM!`);
     });
 
-    // Keyboard shortcuts: Login PIN typing when locked; "/", Ctrl+B, Esc when unlocked
+    // Keyboard shortcuts: Open login popup / PIN typing when locked; "/", Ctrl+B, Esc when unlocked
     document.addEventListener('keydown', e => {
       if (!isAuthenticated) {
+        if (!loginPopupOpen) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLoginPopup();
+          }
+          return;
+        }
         const activeTag = document.activeElement?.tagName;
         if (activeTag === 'INPUT' && document.activeElement?.id === 'loginStaffNameInput') {
           if (e.key === 'Enter') {
@@ -2773,8 +2804,7 @@
           e.preventDefault();
           attemptLoginSubmit();
         } else if (e.key === 'Escape') {
-          loginPinBuffer = '';
-          renderLoginPinDots(false);
+          closeLoginPopup();
         }
         return;
       }
