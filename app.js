@@ -2,22 +2,28 @@
   'use strict';
 
   // =========================================================================
-  // 1. INITIAL DATA & STATE (HAEBAH OFFICIAL STORE — v2.1 PRO UI/UX)
+  // 1. INITIAL DATA & STATE (HAEBAH OFFICIAL STORE — v2.2 KASIR PRO)
   // =========================================================================
   const STORAGE_KEY = 'haebah_pos_erp_state_v2';
   const SESSION_KEY = 'haebah_pos_auth_session_v2';
 
+  const PROMO_VOUCHERS = {
+    HAEBAH10: { code: 'HAEBAH10', type: 'percent', value: 10, minSpend: 50000, label: 'Diskon 10% (Min. Rp 50rb)' },
+    RESELLER50: { code: 'RESELLER50', type: 'nominal', value: 50000, minSpend: 500000, label: 'Potongan Rp 50rb (Min. Rp 500rb)' },
+    JUMATBERKAH: { code: 'JUMATBERKAH', type: 'nominal', value: 15000, minSpend: 100000, label: 'Potongan Rp 15rb (Min. Rp 100rb)' }
+  };
+
   const DEFAULT_PRODUCTS = [
-    { id: 'p1', sku: 'HBH-PC-001', name: 'Peci Bib Syeh (Habaib)', category: 'Kopyah / Peci', hpp: 16500, retail: 30000, reseller: 25000, wholesale: 22000, stock: 86, minStock: 20, image: '' },
-    { id: 'p2', sku: 'HBH-PC-002', name: 'Peci Malaysia Haebah', category: 'Kopyah / Peci', hpp: 14000, retail: 25000, reseller: 21000, wholesale: 18500, stock: 112, minStock: 25, image: '' },
-    { id: 'p3', sku: 'HBH-PC-003', name: 'Peci Rajut Premium', category: 'Kopyah / Peci', hpp: 13500, retail: 25000, reseller: 21000, wholesale: 18000, stock: 94, minStock: 25, image: '' },
-    { id: 'p4', sku: 'HBH-PC-004', name: 'Kopiah Albukhori', category: 'Kopyah / Peci', hpp: 17000, retail: 30000, reseller: 26000, wholesale: 23000, stock: 48, minStock: 15, image: '' },
-    { id: 'p5', sku: 'HBH-PC-005', name: 'Peci Bludru Haebah', category: 'Kopyah / Peci', hpp: 22000, retail: 40000, reseller: 34000, wholesale: 30000, stock: 34, minStock: 15, image: '' },
-    { id: 'p6', sku: 'HBH-PC-006', name: 'Peci Gus Igdam', category: 'Kopyah / Peci', hpp: 18000, retail: 35000, reseller: 29000, wholesale: 25000, stock: 14, minStock: 15, image: '' },
-    { id: 'p7', sku: 'HBH-AB-001', name: 'Abaya Jalabiya (Produksi Sendiri)', category: 'Abaya & Gamis', hpp: 105000, retail: 185000, reseller: 155000, wholesale: 135000, stock: 28, minStock: 10, image: '' },
-    { id: 'p8', sku: 'HBH-KM-001', name: 'Kemko Haebah Lengan Panjang', category: 'Kemko & Koko', hpp: 82000, retail: 145000, reseller: 120000, wholesale: 105000, stock: 32, minStock: 10, image: '' },
-    { id: 'p9', sku: 'HBH-KM-002', name: 'Koko Taqwa Bordir Emas', category: 'Kemko & Koko', hpp: 78000, retail: 135000, reseller: 112000, wholesale: 98000, stock: 11, minStock: 12, image: '' },
-    { id: 'p10', sku: 'HBH-SR-001', name: 'Sarung Tenun Haebah', category: 'Sarung & Perlengkapan', hpp: 55000, retail: 95000, reseller: 80000, wholesale: 70000, stock: 40, minStock: 10, image: '' }
+    { id: 'p1', sku: 'HBH-PC-001', barcode: 'HBH-PC-001', name: 'Peci Bib Syeh (Habaib)', category: 'Kopyah / Peci', hpp: 16500, retail: 30000, reseller: 25000, wholesale: 22000, stock: 86, minStock: 20, image: '' },
+    { id: 'p2', sku: 'HBH-PC-002', barcode: 'HBH-PC-002', name: 'Peci Malaysia Haebah', category: 'Kopyah / Peci', hpp: 14000, retail: 25000, reseller: 21000, wholesale: 18500, stock: 112, minStock: 25, image: '' },
+    { id: 'p3', sku: 'HBH-PC-003', barcode: 'HBH-PC-003', name: 'Peci Rajut Premium', category: 'Kopyah / Peci', hpp: 13500, retail: 25000, reseller: 21000, wholesale: 18000, stock: 94, minStock: 25, image: '' },
+    { id: 'p4', sku: 'HBH-PC-004', barcode: 'HBH-PC-004', name: 'Kopiah Albukhori', category: 'Kopyah / Peci', hpp: 17000, retail: 30000, reseller: 26000, wholesale: 23000, stock: 48, minStock: 15, image: '' },
+    { id: 'p5', sku: 'HBH-PC-005', barcode: 'HBH-PC-005', name: 'Peci Bludru Haebah', category: 'Kopyah / Peci', hpp: 22000, retail: 40000, reseller: 34000, wholesale: 30000, stock: 34, minStock: 15, image: '' },
+    { id: 'p6', sku: 'HBH-PC-006', barcode: 'HBH-PC-006', name: 'Peci Gus Igdam', category: 'Kopyah / Peci', hpp: 18000, retail: 35000, reseller: 29000, wholesale: 25000, stock: 14, minStock: 15, image: '' },
+    { id: 'p7', sku: 'HBH-AB-001', barcode: 'HBH-AB-001', name: 'Abaya Jalabiya (Produksi Sendiri)', category: 'Abaya & Gamis', hpp: 105000, retail: 185000, reseller: 155000, wholesale: 135000, stock: 28, minStock: 10, image: '' },
+    { id: 'p8', sku: 'HBH-KM-001', barcode: 'HBH-KM-001', name: 'Kemko Haebah Lengan Panjang', category: 'Kemko & Koko', hpp: 82000, retail: 145000, reseller: 120000, wholesale: 105000, stock: 32, minStock: 10, image: '' },
+    { id: 'p9', sku: 'HBH-KM-002', barcode: 'HBH-KM-002', name: 'Koko Taqwa Bordir Emas', category: 'Kemko & Koko', hpp: 78000, retail: 135000, reseller: 112000, wholesale: 98000, stock: 11, minStock: 12, image: '' },
+    { id: 'p10', sku: 'HBH-SR-001', barcode: 'HBH-SR-001', name: 'Sarung Tenun Haebah', category: 'Sarung & Perlengkapan', hpp: 55000, retail: 95000, reseller: 80000, wholesale: 70000, stock: 40, minStock: 10, image: '' }
   ];
 
   // Category visual themes & bespoke boutique SVG illustrations (zero broken images, instant luxury feel)
@@ -74,6 +80,7 @@
   }
 
   function createSeedState() {
+    const due7Days = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
     const txs = [
       {
         id: 'INV/HBH/20261231/0001',
@@ -83,15 +90,24 @@
         channel: 'Toko Offline',
         cashier: 'Kasir Shift 1 (Aisyah)',
         customer: 'Pembeli Umum',
+        customerPhone: '',
         items: [
           { productId: 'p1', sku: 'HBH-PC-001', name: 'Peci Bib Syeh (Habaib)', category: 'Kopyah / Peci', qty: 2, unitPrice: 30000, hpp: 16500 },
           { productId: 'p2', sku: 'HBH-PC-002', name: 'Peci Malaysia Haebah', category: 'Kopyah / Peci', qty: 3, unitPrice: 25000, hpp: 14000 },
           { productId: 'p3', sku: 'HBH-PC-003', name: 'Peci Rajut Premium', category: 'Kopyah / Peci', qty: 2, unitPrice: 25000, hpp: 13500 }
         ],
+        subtotal: 185000,
+        discountAmount: 0,
+        voucherCode: '',
         total: 185000,
         totalHpp: 102000,
         cashReceived: 200000,
-        change: 15000
+        change: 15000,
+        paymentStatus: 'paid',
+        paidAmount: 185000,
+        remainingDue: 0,
+        dueDate: '',
+        payments: [{ date: makeDateOffset(4.5), amount: 185000, method: 'Tunai', note: 'Bayar lunas', actor: 'Kasir Shift 1 (Aisyah)' }]
       },
       {
         id: 'INV/HBH/20261231/0002',
@@ -101,15 +117,24 @@
         channel: 'WhatsApp / Reseller',
         cashier: 'Kasir Shift 1 (Aisyah)',
         customer: 'Reseller Ust. Farhan (Bangil)',
+        customerPhone: '081234567890',
         items: [
           { productId: 'p1', sku: 'HBH-PC-001', name: 'Peci Bib Syeh (Habaib)', category: 'Kopyah / Peci', qty: 10, unitPrice: 25000, hpp: 16500 },
           { productId: 'p2', sku: 'HBH-PC-002', name: 'Peci Malaysia Haebah', category: 'Kopyah / Peci', qty: 10, unitPrice: 21000, hpp: 14000 },
           { productId: 'p7', sku: 'HBH-AB-001', name: 'Abaya Jalabiya (Produksi Sendiri)', category: 'Abaya & Gamis', qty: 3, unitPrice: 155000, hpp: 105000 }
         ],
+        subtotal: 925000,
+        discountAmount: 0,
+        voucherCode: '',
         total: 925000,
         totalHpp: 620000,
-        cashReceived: 925000,
-        change: 0
+        cashReceived: 500000,
+        change: 0,
+        paymentStatus: 'partial',
+        paidAmount: 500000,
+        remainingDue: 425000,
+        dueDate: due7Days,
+        payments: [{ date: makeDateOffset(3.1), amount: 500000, method: 'Transfer Bank', note: 'DP Awal Reseller', actor: 'Kasir Shift 1 (Aisyah)' }]
       },
       {
         id: 'INV/HBH/20261231/0003',
@@ -119,15 +144,24 @@
         channel: 'Grosir Kodian',
         cashier: 'Owner Haebah Official',
         customer: 'Toko Muslim Al-Barokah (Pasuruan)',
+        customerPhone: '085611223344',
         items: [
           { productId: 'p1', sku: 'HBH-PC-001', name: 'Peci Bib Syeh (Habaib)', category: 'Kopyah / Peci', qty: 20, unitPrice: 22000, hpp: 16500 },
           { productId: 'p3', sku: 'HBH-PC-003', name: 'Peci Rajut Premium', category: 'Kopyah / Peci', qty: 20, unitPrice: 18000, hpp: 13500 },
           { productId: 'p8', sku: 'HBH-KM-001', name: 'Kemko Haebah Lengan Panjang', category: 'Kemko & Koko', qty: 6, unitPrice: 105000, hpp: 82000 }
         ],
+        subtotal: 1430000,
+        discountAmount: 0,
+        voucherCode: '',
         total: 1430000,
         totalHpp: 1092000,
         cashReceived: 1430000,
-        change: 0
+        change: 0,
+        paymentStatus: 'paid',
+        paidAmount: 1430000,
+        remainingDue: 0,
+        dueDate: '',
+        payments: [{ date: makeDateOffset(1.8), amount: 1430000, method: 'Transfer Bank', note: 'Bayar lunas', actor: 'Owner Haebah Official' }]
       },
       {
         id: 'INV/HBH/20261231/0004',
@@ -137,14 +171,23 @@
         channel: 'Shopee / TikTok Shop',
         cashier: 'Kasir Shift 1 (Aisyah)',
         customer: 'Order Online #TTK-8821',
+        customerPhone: '',
         items: [
           { productId: 'p4', sku: 'HBH-PC-004', name: 'Kopiah Albukhori', category: 'Kopyah / Peci', qty: 2, unitPrice: 30000, hpp: 17000 },
           { productId: 'p7', sku: 'HBH-AB-001', name: 'Abaya Jalabiya (Produksi Sendiri)', category: 'Abaya & Gamis', qty: 2, unitPrice: 185000, hpp: 105000 }
         ],
+        subtotal: 430000,
+        discountAmount: 0,
+        voucherCode: '',
         total: 430000,
         totalHpp: 244000,
         cashReceived: 430000,
-        change: 0
+        change: 0,
+        paymentStatus: 'paid',
+        paidAmount: 430000,
+        remainingDue: 0,
+        dueDate: '',
+        payments: [{ date: makeDateOffset(0.7), amount: 430000, method: 'QRIS', note: 'Bayar lunas', actor: 'Kasir Shift 1 (Aisyah)' }]
       }
     ];
 
@@ -152,16 +195,30 @@
     txs.forEach(tx => {
       const cashAcc = tx.payment === 'Tunai' ? '1-101 Kas Toko' : '1-102 Bank / QRIS';
       const revAcc = tx.tier === 'retail' ? '4-101 Penjualan Eceran' : tx.tier === 'reseller' ? '4-102 Penjualan Reseller' : '4-103 Penjualan Grosir';
-      journals.push({
-        id: 'JRN-' + tx.id.slice(-4) + '-A',
-        date: tx.date,
-        ref: tx.id,
-        desc: `Penjualan ${tierLabel(tx.tier)} (${tx.customer})`,
-        debitAcc: cashAcc,
-        creditAcc: revAcc,
-        amount: tx.total,
-        actor: tx.cashier
-      });
+      if (tx.paidAmount > 0) {
+        journals.push({
+          id: 'JRN-' + tx.id.slice(-4) + '-A',
+          date: tx.date,
+          ref: tx.id,
+          desc: `${tx.remainingDue > 0 ? 'DP ' : ''}Penjualan ${tierLabel(tx.tier)} (${tx.customer})`,
+          debitAcc: cashAcc,
+          creditAcc: revAcc,
+          amount: tx.paidAmount,
+          actor: tx.cashier
+        });
+      }
+      if (tx.remainingDue > 0) {
+        journals.push({
+          id: 'JRN-' + tx.id.slice(-4) + '-P',
+          date: tx.date,
+          ref: tx.id,
+          desc: `Piutang / Kasbon ${tierLabel(tx.tier)} (${tx.customer})`,
+          debitAcc: '1-103 Piutang Usaha',
+          creditAcc: revAcc,
+          amount: tx.remainingDue,
+          actor: tx.cashier
+        });
+      }
       journals.push({
         id: 'JRN-' + tx.id.slice(-4) + '-B',
         date: tx.date,
@@ -215,7 +272,15 @@
       posPayment: 'Tunai',
       posChannel: 'Toko Offline',
       posCustomer: '',
+      posCustomerPhone: '',
       posCashInput: '',
+      posDiscountType: 'nominal', // 'nominal' | 'percent'
+      posDiscountValue: '',
+      posVoucherCode: '',
+      posSaleMode: 'paid', // 'paid' | 'credit'
+      posDpAmount: '',
+      posDueDate: '',
+      debtFilter: 'unpaid', // 'all' | 'unpaid' | 'paid'
       cart: [],
       quickRecapCounts: {},
       recapFilterCat: 'Semua',
@@ -237,7 +302,23 @@
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.transactions)) {
           const merged = Object.assign(createSeedState(), parsed);
-          merged.products = merged.products.map(p => Object.assign({ image: '' }, p));
+          merged.products = merged.products.map(p => Object.assign({ image: '', barcode: p.sku || '' }, p));
+          merged.transactions = merged.transactions.map(t => {
+            const total = Number(t.total) || 0;
+            const paidAmount = t.paidAmount != null ? Number(t.paidAmount) : total;
+            const remainingDue = t.remainingDue != null ? Number(t.remainingDue) : Math.max(0, total - paidAmount);
+            return Object.assign({
+              customerPhone: '',
+              subtotal: t.subtotal != null ? Number(t.subtotal) : total,
+              discountAmount: Number(t.discountAmount) || 0,
+              voucherCode: '',
+              paymentStatus: remainingDue > 0 ? (paidAmount > 0 ? 'partial' : 'unpaid') : 'paid',
+              paidAmount,
+              remainingDue,
+              dueDate: '',
+              payments: Array.isArray(t.payments) ? t.payments : [{ date: t.date, amount: paidAmount, method: t.payment || 'Tunai', note: 'Pembayaran awal', actor: t.cashier || 'Kasir' }]
+            }, t);
+          });
           return merged;
         }
       }
@@ -261,6 +342,10 @@
   let loginPopupOpen = false;
   let loginSelectedRole = 'owner';
   let loginPinBuffer = '';
+  let currentReceiptTx = null;
+  let qrScannerInstance = null;
+  let lastScannedCode = '';
+  let lastScannedTime = 0;
 
   function getStoredSession() {
     try {
@@ -602,6 +687,191 @@
     return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
+  function playBeep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 1046;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 110);
+    } catch (e) {}
+  }
+
+  function formatWaPhone(raw) {
+    const digits = String(raw || '').replace(/[^\d]/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('0')) return '62' + digits.slice(1);
+    if (digits.startsWith('62')) return digits;
+    if (digits.startsWith('8')) return '62' + digits;
+    return digits;
+  }
+
+  function openWhatsApp(phone, text) {
+    const cleanPhone = formatWaPhone(phone);
+    const encoded = encodeURIComponent(text);
+    const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function buildWaReceiptText(tx) {
+    const statusLine = tx.remainingDue > 0
+      ? `*Status:* BELUM LUNAS (Kasbon/DP)\n*Sudah Dibayar:* ${rp(tx.paidAmount)}\n*Sisa Tagihan:* *${rp(tx.remainingDue)}*${tx.dueDate ? `\n*Jatuh Tempo:* ${tx.dueDate}` : ''}`
+      : `*Status:* LUNAS (${tx.payment})`;
+    const itemLines = tx.items.map(i => `• ${i.name}\n  ${i.qty} x ${rp(i.unitPrice)} = ${rp(i.qty * i.unitPrice)}`).join('\n');
+    const discLine = tx.discountAmount > 0
+      ? `Subtotal : ${rp(tx.subtotal || tx.total + tx.discountAmount)}\nDiskon${tx.voucherCode ? ` (${tx.voucherCode})` : ''} : -${rp(tx.discountAmount)}\n`
+      : '';
+    return [
+      `*HAEBAH OFFICIAL STORE*`,
+      `_Wear Your Dignity • Pasuruan_`,
+      `────────────────────`,
+      `No. Nota : ${tx.id}`,
+      `Tanggal  : ${fmtDateTime(tx.date)}`,
+      `Kasir    : ${tx.cashier}`,
+      `Pembeli  : ${tx.customer}`,
+      `Tier     : ${tierLabel(tx.tier)}`,
+      `────────────────────`,
+      itemLines,
+      `────────────────────`,
+      `${discLine}*TOTAL TAGIHAN : ${rp(tx.total)}*`,
+      statusLine,
+      tx.remainingDue === 0 && tx.change > 0 ? `Kembalian : ${rp(tx.change)}` : '',
+      `────────────────────`,
+      `Jazakumullahu Khairan 🙏`,
+      `Terima kasih telah berbelanja di *Haebah Official Store*!`
+    ].filter(Boolean).join('\n');
+  }
+
+  function buildWaDebtReminderText(tx) {
+    return [
+      `Assalamu'alaikum Warahmatullahi Wabarakatuh, *${tx.customer}* 🙏`,
+      ``,
+      `Mohon izin menginformasikan rincian tagihan transaksi di *HAEBAH OFFICIAL STORE*:`,
+      `• No. Invoice : ${tx.id}`,
+      `• Tanggal     : ${fmtDateTime(tx.date)}`,
+      `• Total Nota  : ${rp(tx.total)}`,
+      `• Sudah Bayar : ${rp(tx.paidAmount)}`,
+      `• *Sisa Tagihan : ${rp(tx.remainingDue)}*`,
+      tx.dueDate ? `• Jatuh Tempo : ${tx.dueDate}` : '',
+      ``,
+      `Apabila sudah melakukan transfer/pembayaran, mohon konfirmasi agar kami catat pelunasannya. Jazakumullahu Khairan 🤲`
+    ].filter(Boolean).join('\n');
+  }
+
+  function calcCartSummary() {
+    const subtotal = state.cart.reduce((s, item) => s + item.qty * item.unitPrice, 0);
+    const totalQty = state.cart.reduce((s, item) => s + item.qty, 0);
+
+    // Manual discount
+    const rawDisc = Math.max(0, Number(state.posDiscountValue) || 0);
+    let manualDiscount = 0;
+    if (state.posDiscountType === 'percent') {
+      manualDiscount = Math.round(subtotal * (Math.min(100, rawDisc) / 100));
+    } else {
+      manualDiscount = Math.min(subtotal, rawDisc);
+    }
+
+    // Voucher discount
+    let voucherDiscount = 0;
+    let activeVoucher = null;
+    let voucherNote = '';
+    const vCode = String(state.posVoucherCode || '').trim().toUpperCase();
+    if (vCode && PROMO_VOUCHERS[vCode]) {
+      const v = PROMO_VOUCHERS[vCode];
+      if (subtotal >= v.minSpend) {
+        activeVoucher = v;
+        voucherDiscount = v.type === 'percent'
+          ? Math.round(subtotal * (v.value / 100))
+          : v.value;
+      } else {
+        voucherNote = `Voucher ${v.code} min. belanja ${rp(v.minSpend)}`;
+      }
+    }
+
+    const totalDiscount = Math.min(subtotal, manualDiscount + voucherDiscount);
+    const grandTotal = Math.max(0, subtotal - totalDiscount);
+    const cashVal = Number(state.posCashInput) || 0;
+    const change = state.posSaleMode === 'paid' && state.posPayment === 'Tunai'
+      ? Math.max(0, cashVal - grandTotal)
+      : 0;
+    const dpVal = state.posSaleMode === 'credit'
+      ? Math.min(grandTotal, Math.max(0, Number(state.posDpAmount) || 0))
+      : grandTotal;
+    const remainingDue = state.posSaleMode === 'credit' ? Math.max(0, grandTotal - dpVal) : 0;
+
+    return {
+      subtotal,
+      totalQty,
+      manualDiscount,
+      voucherDiscount,
+      activeVoucher,
+      voucherNote,
+      totalDiscount,
+      grandTotal,
+      cashVal,
+      change,
+      dpVal,
+      remainingDue
+    };
+  }
+
+  function addProductToCart(prod, addQty = 1, fromScanner = false) {
+    if (!prod) return false;
+    const existing = state.cart.find(c => c.productId === prod.id);
+    const currentQty = existing ? existing.qty : 0;
+    if (currentQty + addQty > prod.stock) {
+      showToast(`Stok ${prod.name} tinggal ${prod.stock} pcs!`, 'warning');
+      return false;
+    }
+    if (existing) {
+      existing.qty += addQty;
+      existing.unitPrice = getProductPrice(prod, state.posTier);
+    } else {
+      state.cart.push({
+        productId: prod.id,
+        sku: prod.sku,
+        name: prod.name,
+        category: prod.category,
+        qty: addQty,
+        unitPrice: getProductPrice(prod, state.posTier),
+        hpp: prod.hpp
+      });
+    }
+    if (fromScanner) {
+      playBeep();
+      showToast(`Scan masuk: ${prod.name} (+${addQty})`);
+    } else {
+      const totalInCart = state.cart.reduce((s, i) => s + i.qty, 0);
+      if (totalInCart >= 20 && state.posTier === 'retail') {
+        showToast('Total >= 1 Kodi (20 pcs). Klik "Grosir" untuk harga kodian!', 'warning');
+      }
+    }
+    saveState();
+    renderMainOnly();
+    return true;
+  }
+
+  function addProductByCode(rawCode) {
+    const code = String(rawCode || '').trim().toLowerCase();
+    if (!code) return false;
+    const prod = state.products.find(p =>
+      String(p.sku || '').toLowerCase() === code ||
+      String(p.barcode || '').toLowerCase() === code
+    );
+    if (!prod) {
+      showToast(`Kode "${rawCode}" tidak ditemukan di master produk!`, 'error');
+      return false;
+    }
+    return addProductToCart(prod, 1, true);
+  }
+
   function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
     const el = document.createElement('div');
@@ -655,14 +925,15 @@
   // 4. NAVIGATION, SIDEBAR & MOBILE BOTTOM-NAV
   // =========================================================================
   const NAV_ITEMS = [
-    { id: 'pos', label: 'Kasir POS & Hitung Cepat', shortLabel: 'Kasir', icon: 'shopping-cart', roles: ['owner', 'staff'], subtitle: 'Transaksi cepat 3 tier harga (Eceran, Reseller, Grosir) & cetak struk' },
+    { id: 'pos', label: 'Kasir POS & Hitung Cepat', shortLabel: 'Kasir', icon: 'shopping-cart', roles: ['owner', 'staff'], subtitle: 'Transaksi cepat 3 tier harga, diskon/voucher, kasbon DP & scan barcode' },
     { id: 'price_recap', label: 'Rekap Per Harga', shortLabel: 'Rekap', icon: 'calculator', roles: ['owner', 'staff'], subtitle: 'Rekap otomatis & hitung cepat jumlah barang di setiap kelompok harga (30k, 25k, dll.)' },
-    { id: 'history', label: 'Riwayat & Shift', shortLabel: 'Riwayat', icon: 'receipt', roles: ['owner', 'staff'], subtitle: 'Daftar transaksi, cetak ulang struk & setoran shift kasir' },
+    { id: 'debts', label: 'Piutang & Kasbon', shortLabel: 'Piutang', icon: 'wallet', roles: ['owner', 'staff'], subtitle: 'Pantau kasbon reseller/grosir, catat cicilan pelunasan & tagih via WhatsApp' },
+    { id: 'history', label: 'Riwayat & Shift', shortLabel: 'Riwayat', icon: 'receipt', roles: ['owner', 'staff'], subtitle: 'Daftar transaksi, cetak/kirim WA struk & setoran shift kasir' },
     { id: 'stock_view', label: 'Stok & Barang Keluar', shortLabel: 'Stok', icon: 'boxes', roles: ['owner', 'staff'], subtitle: 'Pantau ketersediaan stok, peringatan ROP & log barang keluar-masuk' },
     { id: 'divider_erp', type: 'divider', label: 'MODUL KHUSUS OWNER (ERP)', roles: ['owner'] },
     { id: 'dashboard', label: 'Dashboard Eksekutif', shortLabel: 'Dashboard', icon: 'layout-dashboard', roles: ['owner'], subtitle: 'KPI Omzet, Laba Kotor, Margin & Grafik Komposisi Tier Harga' },
-    { id: 'products', label: 'Master Produk & 3 Harga', shortLabel: 'Produk', icon: 'tags', roles: ['owner'], subtitle: 'Kelola SKU, Foto Produk, HPP (Modal), Harga Eceran, Reseller & Grosir' },
-    { id: 'accounting', label: 'Akuntansi ERP (PSAK EMKM)', shortLabel: 'Akuntansi', icon: 'book-open-check', roles: ['owner'], subtitle: 'Jurnal Umum Double-Entry, Beban Operasional, Laba Rugi & Estimasi PPh UMKM 0,5%' }
+    { id: 'products', label: 'Master Produk & 3 Harga', shortLabel: 'Produk', icon: 'tags', roles: ['owner'], subtitle: 'Kelola SKU, Barcode, Foto Produk, HPP (Modal), Harga Eceran, Reseller & Grosir' },
+    { id: 'accounting', label: 'Akuntansi ERP (PSAK EMKM)', shortLabel: 'Akuntansi', icon: 'book-open-check', roles: ['owner'], subtitle: 'Jurnal Umum Double-Entry, Piutang Usaha, Beban Operasional, Laba Rugi & PPh UMKM 0,5%' }
   ];
 
   function applySidebarCollapsed(collapsed) {
@@ -718,6 +989,7 @@
     }
 
     const lowStockCount = state.products.filter(p => p.stock <= p.minStock).length;
+    const unpaidDebtCount = state.transactions.filter(t => (t.remainingDue || 0) > 0).length;
 
     const navEl = document.getElementById('sidebarNav');
     navEl.innerHTML = allowed.map(item => {
@@ -725,9 +997,12 @@
         return `<div class="nav-divider pt-4 pb-1.5 px-3 text-[10px] font-bold tracking-wider text-amber-400/75 uppercase">${item.label}</div>`;
       }
       const active = state.activeTab === item.id ? 'active' : '';
-      const alertPill = item.id === 'stock_view' && lowStockCount > 0
-        ? `<span class="nav-badge-pill ml-auto px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/90 text-white">${lowStockCount}</span>`
-        : '';
+      let alertPill = '';
+      if (item.id === 'stock_view' && lowStockCount > 0) {
+        alertPill = `<span class="nav-badge-pill ml-auto px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/90 text-white">${lowStockCount}</span>`;
+      } else if (item.id === 'debts' && unpaidDebtCount > 0) {
+        alertPill = `<span class="nav-badge-pill ml-auto px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-stone-950">${unpaidDebtCount}</span>`;
+      }
       return `
         <button data-tab="${item.id}" data-tooltip="${escapeHtml(item.label)}" title="${escapeHtml(item.label)}" class="nav-item ${active} w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-left">
           <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
@@ -746,14 +1021,14 @@
       });
     });
 
-    renderMobileBottomNav(lowStockCount);
+    renderMobileBottomNav(lowStockCount, unpaidDebtCount);
 
     const currentMeta = NAV_ITEMS.find(i => i.id === state.activeTab) || NAV_ITEMS[0];
     document.getElementById('pageTitle').textContent = currentMeta.label;
     document.getElementById('pageSubtitle').textContent = currentMeta.subtitle || '';
   }
 
-  function renderMobileBottomNav(lowStockCount) {
+  function renderMobileBottomNav(lowStockCount, unpaidDebtCount = 0) {
     const grid = document.getElementById('mobileBottomNavGrid');
     if (!grid) return;
 
@@ -761,22 +1036,22 @@
     const tabs = [
       { id: 'pos', label: 'Kasir', icon: 'shopping-cart' },
       { id: 'price_recap', label: 'Rekap', icon: 'calculator' },
-      { id: 'history', label: 'Riwayat', icon: 'receipt' },
-      { id: 'stock_view', label: 'Stok', icon: 'boxes', badge: lowStockCount },
+      { id: 'debts', label: 'Piutang', icon: 'wallet', badge: unpaidDebtCount, badgeColor: 'bg-amber-500 text-stone-950' },
+      { id: 'stock_view', label: 'Stok', icon: 'boxes', badge: lowStockCount, badgeColor: 'bg-red-600 text-white' },
       { id: '__menu', label: isOwner ? 'ERP' : 'Menu', icon: isOwner ? 'layout-grid' : 'menu' }
     ];
 
-    const ownerTabs = ['dashboard', 'products', 'accounting'];
+    const menuTabs = ['history', 'dashboard', 'products', 'accounting'];
 
     grid.innerHTML = tabs.map(t => {
       const isActive = t.id === '__menu'
-        ? ownerTabs.includes(state.activeTab)
+        ? menuTabs.includes(state.activeTab)
         : state.activeTab === t.id;
       return `
         <button data-bottom-tab="${t.id}" type="button" class="bottom-nav-item ${isActive ? 'active' : ''} flex flex-col items-center justify-center gap-0.5 relative py-1">
           <div class="relative flex items-center justify-center w-9 h-7 rounded-xl ${isActive ? 'bg-amber-500/15' : ''}">
             <i data-lucide="${t.icon}" class="w-[18px] h-[18px]"></i>
-            ${t.badge ? `<span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">${t.badge}</span>` : ''}
+            ${t.badge ? `<span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full ${t.badgeColor || 'bg-red-600 text-white'} text-[9px] font-extrabold flex items-center justify-center">${t.badge}</span>` : ''}
           </div>
           <span class="text-[10px] font-bold leading-none">${t.label}</span>
         </button>
@@ -801,10 +1076,8 @@
   // 5. CART PANEL & MOBILE FLOATING BAR / DRAWER
   // =========================================================================
   function renderCartInnerHtml(prefix = 'desk') {
-    const cartSubtotal = state.cart.reduce((s, item) => s + item.qty * item.unitPrice, 0);
-    const totalQty = state.cart.reduce((s, item) => s + item.qty, 0);
-    const cashVal = Number(state.posCashInput) || 0;
-    const change = state.posPayment === 'Tunai' ? Math.max(0, cashVal - cartSubtotal) : 0;
+    const summary = calcCartSummary();
+    const { subtotal, totalQty, totalDiscount, activeVoucher, voucherNote, grandTotal, change, dpVal, remainingDue } = summary;
 
     return `
       <div class="flex items-center justify-between border-b border-stone-200 pb-3">
@@ -822,12 +1095,12 @@
       </div>
 
       <!-- Cart Items -->
-      <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+      <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
         ${state.cart.length === 0 ? `
-          <div class="py-8 text-center text-stone-400">
-            <i data-lucide="shopping-cart" class="w-9 h-9 mx-auto mb-2 opacity-45"></i>
+          <div class="py-7 text-center text-stone-400">
+            <i data-lucide="shopping-cart" class="w-8 h-8 mx-auto mb-2 opacity-45"></i>
             <div class="text-xs font-semibold">Keranjang masih kosong</div>
-            <div class="text-[11px] mt-0.5">Ketuk tombol +1, +5, atau +1 Kodi pada produk</div>
+            <div class="text-[11px] mt-0.5">Ketuk +1 / +5 / +Kodi atau scan barcode produk</div>
           </div>
         ` : state.cart.map(item => `
           <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2">
@@ -836,20 +1109,57 @@
               <div class="text-[11px] text-stone-500">${rp(item.unitPrice)} &times; ${item.qty} = <strong class="text-haebah">${rp(item.unitPrice * item.qty)}</strong></div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button data-cart-dec="${item.productId}" type="button" class="w-8 h-8 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-xs font-extrabold">-</button>
-              <input data-cart-qty="${item.productId}" type="number" min="1" value="${item.qty}" class="w-12 h-8 text-center rounded-lg border border-stone-300 text-xs font-bold bg-white" />
-              <button data-cart-inc="${item.productId}" type="button" class="w-8 h-8 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-xs font-extrabold">+</button>
-              <button data-cart-del="${item.productId}" type="button" class="w-8 h-8 rounded-lg text-red-500 hover:bg-red-50 flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+              <button data-cart-dec="${item.productId}" type="button" class="w-7 h-7 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-xs font-extrabold">-</button>
+              <input data-cart-qty="${item.productId}" type="number" min="1" value="${item.qty}" class="w-11 h-7 text-center rounded-lg border border-stone-300 text-xs font-bold bg-white" />
+              <button data-cart-inc="${item.productId}" type="button" class="w-7 h-7 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-xs font-extrabold">+</button>
+              <button data-cart-del="${item.productId}" type="button" class="w-7 h-7 rounded-lg text-red-500 hover:bg-red-50 flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
             </div>
           </div>
         `).join('')}
       </div>
 
-      <!-- Customer, Channel & Payment -->
-      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-stone-200">
+      <!-- Diskon & Voucher Section -->
+      <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-stone-700 flex items-center gap-1.5">
+            <i data-lucide="ticket-percent" class="w-3.5 h-3.5 text-gold"></i> Diskon &amp; Voucher
+          </span>
+          <div class="inline-flex bg-white border border-stone-200 rounded-lg p-0.5 text-[10px] font-bold">
+            <button data-disc-type="nominal" type="button" class="px-2 py-0.5 rounded ${state.posDiscountType === 'nominal' ? 'bg-haebah text-amber-100' : 'text-stone-600'}">Rp</button>
+            <button data-disc-type="percent" type="button" class="px-2 py-0.5 rounded ${state.posDiscountType === 'percent' ? 'bg-haebah text-amber-100' : 'text-stone-600'}">%</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="${prefix === 'desk' ? 'posDiscInput' : 'posDiscInputMob'}" data-pos-disc type="number" min="0" value="${escapeHtml(state.posDiscountValue)}" placeholder="${state.posDiscountType === 'percent' ? 'Diskon % (0-100)' : 'Potongan Rp'}" class="flex-1 px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold bg-white" />
+          <button data-quick-disc="percent:5" type="button" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-amber-50 text-[10px] font-bold text-stone-700">5%</button>
+          <button data-quick-disc="percent:10" type="button" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-amber-50 text-[10px] font-bold text-stone-700">10%</button>
+          <button data-quick-disc="nominal:10000" type="button" class="px-2 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-amber-50 text-[10px] font-bold text-stone-700">10k</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input data-voucher-input type="text" value="${escapeHtml(state.posVoucherCode)}" placeholder="Kode voucher (HAEBAH10 / RESELLER50)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-stone-300 text-[11px] font-mono uppercase bg-white" />
+          ${state.posVoucherCode ? `
+            <button data-clear-voucher type="button" class="px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold">Hapus</button>
+          ` : `
+            <button data-apply-voucher type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[10px] font-bold">Pakai</button>
+          `}
+        </div>
+        ${activeVoucher ? `<div class="text-[10px] font-semibold text-emerald-700 flex items-center gap-1"><i data-lucide="badge-percent" class="w-3 h-3"></i> Voucher ${activeVoucher.code} aktif (${activeVoucher.label})</div>` : ''}
+        ${voucherNote ? `<div class="text-[10px] font-semibold text-amber-700">${escapeHtml(voucherNote)}</div>` : ''}
+      </div>
+
+      <!-- Customer, WA, Channel & Payment -->
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nama Pembeli / Reseller</label>
+          <input data-pos-customer type="text" value="${escapeHtml(state.posCustomer)}" placeholder="Umum / Nama Reseller" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-600 mb-1">No. WhatsApp (Struk)</label>
+          <input data-pos-phone type="tel" value="${escapeHtml(state.posCustomerPhone)}" placeholder="0812xxxxxxxx" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 mb-1">Channel Penjualan</label>
-          <select data-pos-channel class="w-full px-2.5 py-2 rounded-xl border border-stone-300 text-xs bg-white">
+          <select data-pos-channel class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs bg-white">
             ${['Toko Offline', 'WhatsApp / Reseller', 'Grosir Kodian', 'Shopee / TikTok Shop'].map(ch => `
               <option value="${ch}" ${state.posChannel === ch ? 'selected' : ''}>${ch}</option>
             `).join('')}
@@ -857,7 +1167,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 mb-1">Metode Bayar</label>
-          <select data-pos-payment class="w-full px-2.5 py-2 rounded-xl border border-stone-300 text-xs bg-white">
+          <select data-pos-payment class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs bg-white">
             ${['Tunai', 'QRIS', 'Transfer Bank', 'COD Marketplace'].map(pm => `
               <option value="${pm}" ${state.posPayment === pm ? 'selected' : ''}>${pm}</option>
             `).join('')}
@@ -865,24 +1175,56 @@
         </div>
       </div>
 
-      <div>
-        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nama Pembeli / Reseller (Opsional)</label>
-        <input data-pos-customer type="text" value="${escapeHtml(state.posCustomer)}" placeholder="Contoh: Pembeli Umum / Reseller Ahmad" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      <!-- Sale Payment Mode: Lunas vs Kasbon / Tempo -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-100 border border-stone-200">
+        <button data-sale-mode="paid" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${state.posSaleMode === 'paid' ? 'bg-emerald-600 text-white shadow-sm' : 'text-stone-600 hover:bg-white'}">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Bayar Lunas
+        </button>
+        <button data-sale-mode="credit" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${state.posSaleMode === 'credit' ? 'bg-amber-600 text-white shadow-sm' : 'text-stone-600 hover:bg-white'}">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i> Kasbon / Tempo
+        </button>
       </div>
 
-      <!-- Total & Quick Cash -->
-      <div class="rounded-2xl bg-haebah-dark haebah-pattern text-white p-4 space-y-2.5 border border-amber-400/20">
-        <div class="flex items-center justify-between text-xs text-stone-300">
-          <span>Total Tagihan (${totalQty} pcs)</span>
-          <span class="px-2 py-0.5 rounded-full bg-white/10 text-amber-200 font-semibold">${tierLabel(state.posTier)}</span>
-        </div>
-        <div class="text-2xl font-extrabold text-amber-200 tracking-tight">${rp(cartSubtotal)}</div>
+      <!-- Total & Payment Execution Card -->
+      <div class="rounded-2xl bg-haebah-dark haebah-pattern text-white p-4 space-y-2 border border-amber-400/20">
+        ${totalDiscount > 0 ? `
+          <div class="flex items-center justify-between text-[11px] text-stone-300">
+            <span>Subtotal (${totalQty} pcs)</span>
+            <span>${rp(subtotal)}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-emerald-300 font-semibold">
+            <span>Diskon / Voucher</span>
+            <span>- ${rp(totalDiscount)}</span>
+          </div>
+        ` : `
+          <div class="flex items-center justify-between text-xs text-stone-300">
+            <span>Total Tagihan (${totalQty} pcs)</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/10 text-amber-200 font-semibold">${tierLabel(state.posTier)}</span>
+          </div>
+        `}
+        <div class="text-2xl font-extrabold text-amber-200 tracking-tight">${rp(grandTotal)}</div>
 
-        ${state.posPayment === 'Tunai' ? `
+        ${state.posSaleMode === 'credit' ? `
+          <div class="pt-2 border-t border-white/10 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-amber-200 shrink-0">DP / Muka:</span>
+              <input id="${prefix === 'desk' ? 'posDpInput' : 'posDpInputMob'}" data-pos-dp type="number" min="0" value="${escapeHtml(state.posDpAmount)}" placeholder="0 (tanpa DP)" class="flex-1 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-quick-dp="0" type="button" class="py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-semibold">Tanpa DP</button>
+              <button data-quick-dp="half" type="button" class="py-1 rounded-lg bg-amber-500/30 hover:bg-amber-500/45 text-amber-100 text-[10px] font-bold">DP 50%</button>
+              <input data-pos-due type="date" value="${escapeHtml(state.posDueDate)}" title="Jatuh Tempo" class="px-1.5 py-1 rounded-lg bg-white/10 border border-white/20 text-white text-[10px]" />
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <span class="text-stone-300">Sisa Piutang (Kasbon):</span>
+              <span class="font-extrabold text-amber-300 text-sm">${rp(remainingDue)}</span>
+            </div>
+          </div>
+        ` : state.posPayment === 'Tunai' ? `
           <div class="pt-2 border-t border-white/10 space-y-2">
             <div class="flex items-center gap-2">
               <span class="text-xs text-stone-300 shrink-0">Uang Tunai:</span>
-              <input id="${prefix === 'desk' ? 'posCashInput' : 'posCashInputMobile'}" data-pos-cash type="number" min="0" value="${escapeHtml(state.posCashInput)}" placeholder="0" class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <input id="${prefix === 'desk' ? 'posCashInput' : 'posCashInputMobile'}" data-pos-cash type="number" min="0" value="${escapeHtml(state.posCashInput)}" placeholder="0" class="flex-1 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
             </div>
             <div class="grid grid-cols-4 gap-1.5">
               <button data-quick-cash="exact" type="button" class="py-1.5 rounded-lg bg-amber-500/30 hover:bg-amber-500/45 text-amber-100 text-[11px] font-bold">Uang Pas</button>
@@ -902,8 +1244,9 @@
         `}
       </div>
 
-      <button data-checkout-btn type="button" ${state.cart.length === 0 ? 'disabled' : ''} class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
-        <i data-lucide="check-check" class="w-4 h-4"></i> Proses Bayar &amp; Cetak Struk
+      <button data-checkout-btn type="button" ${state.cart.length === 0 ? 'disabled' : ''} class="w-full py-3.5 rounded-xl ${state.posSaleMode === 'credit' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700'} disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+        <i data-lucide="${state.posSaleMode === 'credit' ? 'clock' : 'check-check'}" class="w-4 h-4"></i>
+        ${state.posSaleMode === 'credit' ? 'Simpan Nota Kasbon & Struk' : 'Proses Bayar & Cetak Struk'}
       </button>
     `;
   }
@@ -912,15 +1255,14 @@
     const bar = document.getElementById('mobileFloatingCartBar');
     const drawer = document.getElementById('mobileCartDrawer');
     const drawerBody = document.getElementById('mobileCartDrawerBody');
-    const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
-    const totalRp = state.cart.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+    const { totalQty, grandTotal } = calcCartSummary();
 
     if (bar) {
-      if (state.activeTab === 'pos' && totalQty > 0) {
+      if (state.activeTab === 'pos' && totalQty > 0 && isAuthenticated) {
         bar.classList.remove('hidden');
         document.getElementById('mobileCartQtyBadge').textContent = totalQty;
         document.getElementById('mobileCartTierInfo').textContent = `Keranjang • ${totalQty} pcs • ${tierLabel(state.posTier)}`;
-        document.getElementById('mobileCartTotalText').textContent = rp(totalRp);
+        document.getElementById('mobileCartTotalText').textContent = rp(grandTotal);
       } else {
         bar.classList.add('hidden');
       }
@@ -1011,10 +1353,122 @@
       btn.addEventListener('click', () => {
         state.cart = [];
         state.posCashInput = '';
+        state.posDiscountValue = '';
+        state.posVoucherCode = '';
+        state.posDpAmount = '';
         saveState();
         closeMobileCartDrawer();
         renderMainOnly();
       });
+    });
+
+    rootEl.querySelectorAll('[data-disc-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.posDiscountType = btn.dataset.discType;
+        state.posDiscountValue = '';
+        saveState();
+        renderMainOnly();
+      });
+    });
+
+    rootEl.querySelectorAll('[data-pos-disc]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const activeId = inp.id;
+        state.posDiscountValue = e.target.value;
+        saveState();
+        renderMainOnly();
+        const fresh = document.getElementById(activeId);
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
+      });
+    });
+
+    rootEl.querySelectorAll('[data-quick-disc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [t, v] = btn.dataset.quickDisc.split(':');
+        state.posDiscountType = t;
+        state.posDiscountValue = v;
+        saveState();
+        renderMainOnly();
+        showToast(`Diskon ${t === 'percent' ? v + '%' : rp(v)} diterapkan`);
+      });
+    });
+
+    rootEl.querySelectorAll('[data-voucher-input]').forEach(inp => {
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const code = inp.value.trim().toUpperCase();
+          if (PROMO_VOUCHERS[code]) {
+            state.posVoucherCode = code;
+            saveState();
+            renderMainOnly();
+            showToast(`Voucher ${code} diterapkan!`);
+          } else {
+            showToast('Kode voucher tidak dikenal (Coba: HAEBAH10, RESELLER50, JUMATBERKAH)', 'warning');
+          }
+        }
+      });
+    });
+
+    rootEl.querySelectorAll('[data-apply-voucher]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = rootEl.querySelector('[data-voucher-input]');
+        const code = (inp ? inp.value : '').trim().toUpperCase();
+        if (!code) {
+          showToast('Ketik kode voucher: HAEBAH10, RESELLER50, atau JUMATBERKAH', 'warning');
+          return;
+        }
+        if (PROMO_VOUCHERS[code]) {
+          state.posVoucherCode = code;
+          saveState();
+          renderMainOnly();
+          showToast(`Voucher ${code} aktif!`);
+        } else {
+          showToast(`Kode "${code}" tidak valid! Coba: HAEBAH10 / RESELLER50 / JUMATBERKAH`, 'error');
+        }
+      });
+    });
+
+    rootEl.querySelectorAll('[data-clear-voucher]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.posVoucherCode = '';
+        saveState();
+        renderMainOnly();
+        showToast('Voucher dihapus');
+      });
+    });
+
+    rootEl.querySelectorAll('[data-sale-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.posSaleMode = btn.dataset.saleMode;
+        if (state.posSaleMode === 'credit' && !state.posDueDate) {
+          state.posDueDate = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+        }
+        saveState();
+        renderMainOnly();
+      });
+    });
+
+    rootEl.querySelectorAll('[data-pos-dp]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const activeId = inp.id;
+        state.posDpAmount = e.target.value;
+        renderMainOnly();
+        const fresh = document.getElementById(activeId);
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
+      });
+    });
+
+    rootEl.querySelectorAll('[data-quick-dp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const { grandTotal } = calcCartSummary();
+        state.posDpAmount = btn.dataset.quickDp === 'half' ? String(Math.round(grandTotal / 2)) : '0';
+        renderMainOnly();
+      });
+    });
+
+    rootEl.querySelectorAll('[data-pos-due]').forEach(inp => {
+      inp.addEventListener('change', e => { state.posDueDate = e.target.value; saveState(); });
     });
 
     rootEl.querySelectorAll('[data-pos-channel]').forEach(sel => {
@@ -1029,6 +1483,10 @@
       inp.addEventListener('input', e => { state.posCustomer = e.target.value; });
     });
 
+    rootEl.querySelectorAll('[data-pos-phone]').forEach(inp => {
+      inp.addEventListener('input', e => { state.posCustomerPhone = e.target.value; });
+    });
+
     rootEl.querySelectorAll('[data-pos-cash]').forEach(inp => {
       inp.addEventListener('input', e => {
         const activeId = inp.id;
@@ -1041,8 +1499,8 @@
 
     rootEl.querySelectorAll('[data-quick-cash]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const sub = state.cart.reduce((s, i) => s + i.qty * i.unitPrice, 0);
-        state.posCashInput = btn.dataset.quickCash === 'exact' ? String(sub) : btn.dataset.quickCash;
+        const { grandTotal } = calcCartSummary();
+        state.posCashInput = btn.dataset.quickCash === 'exact' ? String(grandTotal) : btn.dataset.quickCash;
         renderMainOnly();
       });
     });
@@ -1060,7 +1518,7 @@
     const filtered = state.products.filter(p => {
       const catOk = state.posCategory === 'Semua' || p.category === state.posCategory;
       const q = state.posSearch.trim().toLowerCase();
-      const searchOk = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || String(getProductPrice(p, state.posTier)).includes(q);
+      const searchOk = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q) || String(getProductPrice(p, state.posTier)).includes(q);
       return catOk && searchOk;
     });
 
@@ -1116,10 +1574,16 @@
               </div>
 
               <div class="space-y-2.5">
-                <div class="relative w-full">
-                  <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                  <input id="posSearchInput" type="text" value="${escapeHtml(state.posSearch)}" placeholder="Cari nama peci, abaya, SKU, atau harga (tekan / untuk fokus)..." class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-stone-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-                  ${state.posSearch ? `<button id="clearPosSearchBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="posSearchInput" type="text" value="${escapeHtml(state.posSearch)}" placeholder="Cari produk, harga, atau scan SKU + Enter..." class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-stone-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    ${state.posSearch ? `<button id="clearPosSearchBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                  </div>
+                  <button id="openScannerBtn" type="button" title="Scan Barcode / QR Kamera" class="px-3.5 py-2.5 rounded-xl bg-haebah hover:bg-haebah-dark text-amber-100 text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm transition">
+                    <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Scan</span>
+                  </button>
                 </div>
                 <div class="flex sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   ${categories.map(c => `
@@ -1252,7 +1716,22 @@
         const fresh = document.getElementById('posSearchInput');
         if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
       });
+      searchInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && state.posSearch.trim()) {
+          e.preventDefault();
+          const ok = addProductByCode(state.posSearch.trim());
+          if (ok) {
+            state.posSearch = '';
+            renderMainOnly();
+            const fresh = document.getElementById('posSearchInput');
+            if (fresh) fresh.focus();
+          }
+        }
+      });
     }
+
+    const scanBtn = document.getElementById('openScannerBtn');
+    if (scanBtn) scanBtn.addEventListener('click', openScannerModal);
 
     const clearSearch = document.getElementById('clearPosSearchBtn');
     if (clearSearch) {
@@ -1274,33 +1753,7 @@
         const prodId = btn.dataset.addProd;
         const addQty = Number(btn.dataset.addQty) || 1;
         const prod = state.products.find(p => p.id === prodId);
-        if (!prod) return;
-        const existing = state.cart.find(c => c.productId === prodId);
-        const currentQty = existing ? existing.qty : 0;
-        if (currentQty + addQty > prod.stock) {
-          showToast(`Stok ${prod.name} tinggal ${prod.stock} pcs!`, 'warning');
-          return;
-        }
-        if (existing) {
-          existing.qty += addQty;
-          existing.unitPrice = getProductPrice(prod, state.posTier);
-        } else {
-          state.cart.push({
-            productId: prod.id,
-            sku: prod.sku,
-            name: prod.name,
-            category: prod.category,
-            qty: addQty,
-            unitPrice: getProductPrice(prod, state.posTier),
-            hpp: prod.hpp
-          });
-        }
-        const totalInCart = state.cart.reduce((s, i) => s + i.qty, 0);
-        if (totalInCart >= 20 && state.posTier === 'retail') {
-          showToast('Total >= 1 Kodi (20 pcs). Klik "Grosir" untuk harga kodian!', 'warning');
-        }
-        saveState();
-        renderMainOnly();
+        addProductToCart(prod, addQty, false);
       });
     });
 
@@ -1309,11 +1762,21 @@
 
   function processCheckout() {
     if (state.cart.length === 0) return;
-    const total = state.cart.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+    const summary = calcCartSummary();
+    const { subtotal, totalDiscount, activeVoucher, grandTotal, dpVal, remainingDue } = summary;
     const totalHpp = state.cart.reduce((s, i) => s + i.qty * i.hpp, 0);
-    const cashReceived = state.posPayment === 'Tunai' ? (Number(state.posCashInput) || total) : total;
 
-    if (state.posPayment === 'Tunai' && cashReceived < total) {
+    const isCredit = state.posSaleMode === 'credit';
+    if (isCredit && !state.posCustomer.trim()) {
+      showToast('Untuk transaksi Kasbon/Tempo, mohon isi Nama Pembeli / Reseller terlebih dahulu!', 'warning');
+      return;
+    }
+
+    const cashReceived = isCredit
+      ? dpVal
+      : (state.posPayment === 'Tunai' ? (Number(state.posCashInput) || grandTotal) : grandTotal);
+
+    if (!isCredit && state.posPayment === 'Tunai' && cashReceived < grandTotal) {
       showToast('Uang tunai kurang dari total tagihan!', 'error');
       return;
     }
@@ -1325,6 +1788,10 @@
 
     const actor = state.role === 'owner' ? state.userName : state.staffName;
     const customer = state.posCustomer.trim() || (state.posTier === 'wholesale' ? 'Pelanggan Grosir' : state.posTier === 'reseller' ? 'Reseller Haebah' : 'Pembeli Umum');
+    const customerPhone = state.posCustomerPhone.trim();
+
+    const paidAmount = isCredit ? dpVal : grandTotal;
+    const paymentStatus = remainingDue > 0 ? (paidAmount > 0 ? 'partial' : 'unpaid') : 'paid';
 
     const tx = {
       id: invId,
@@ -1334,11 +1801,22 @@
       channel: state.posChannel,
       cashier: actor,
       customer: customer,
+      customerPhone: customerPhone,
       items: JSON.parse(JSON.stringify(state.cart)),
-      total: total,
+      subtotal: subtotal,
+      discountAmount: totalDiscount,
+      voucherCode: activeVoucher ? activeVoucher.code : '',
+      total: grandTotal,
       totalHpp: totalHpp,
       cashReceived: cashReceived,
-      change: Math.max(0, cashReceived - total)
+      change: isCredit ? 0 : Math.max(0, cashReceived - grandTotal),
+      paymentStatus: paymentStatus,
+      paidAmount: paidAmount,
+      remainingDue: remainingDue,
+      dueDate: isCredit ? (state.posDueDate || '') : '',
+      payments: paidAmount > 0
+        ? [{ date: now.toISOString(), amount: paidAmount, method: state.posPayment, note: isCredit ? 'DP Awal Kasbon' : 'Bayar lunas', actor }]
+        : []
     };
 
     tx.items.forEach(item => {
@@ -1360,6 +1838,7 @@
 
     const cashAcc = tx.payment === 'Tunai' ? '1-101 Kas Toko' : '1-102 Bank / QRIS';
     const revAcc = tx.tier === 'retail' ? '4-101 Penjualan Eceran' : tx.tier === 'reseller' ? '4-102 Penjualan Reseller' : '4-103 Penjualan Grosir';
+
     state.journals.unshift({
       id: 'JRN-' + String(state.txCounter) + '-B',
       date: tx.date,
@@ -1370,25 +1849,59 @@
       amount: totalHpp,
       actor: actor
     });
-    state.journals.unshift({
-      id: 'JRN-' + String(state.txCounter) + '-A',
-      date: tx.date,
-      ref: invId,
-      desc: `Penjualan ${tierLabel(tx.tier)} (${customer})`,
-      debitAcc: cashAcc,
-      creditAcc: revAcc,
-      amount: total,
-      actor: actor
-    });
+    if (totalDiscount > 0) {
+      state.journals.unshift({
+        id: 'JRN-' + String(state.txCounter) + '-D',
+        date: tx.date,
+        ref: invId,
+        desc: `Diskon/Voucher ${activeVoucher ? activeVoucher.code + ' ' : ''}(${customer})`,
+        debitAcc: '4-109 Potongan / Diskon Penjualan',
+        creditAcc: revAcc,
+        amount: totalDiscount,
+        actor: actor
+      });
+    }
+    if (remainingDue > 0) {
+      state.journals.unshift({
+        id: 'JRN-' + String(state.txCounter) + '-P',
+        date: tx.date,
+        ref: invId,
+        desc: `Piutang / Kasbon ${tierLabel(tx.tier)} (${customer})`,
+        debitAcc: '1-103 Piutang Usaha',
+        creditAcc: revAcc,
+        amount: remainingDue,
+        actor: actor
+      });
+    }
+    if (paidAmount > 0) {
+      state.journals.unshift({
+        id: 'JRN-' + String(state.txCounter) + '-A',
+        date: tx.date,
+        ref: invId,
+        desc: `${remainingDue > 0 ? 'DP ' : ''}Penjualan ${tierLabel(tx.tier)} (${customer})`,
+        debitAcc: cashAcc,
+        creditAcc: revAcc,
+        amount: paidAmount,
+        actor: actor
+      });
+    }
 
     state.transactions.unshift(tx);
     state.cart = [];
     state.posCustomer = '';
+    state.posCustomerPhone = '';
     state.posCashInput = '';
+    state.posDiscountValue = '';
+    state.posVoucherCode = '';
+    state.posSaleMode = 'paid';
+    state.posDpAmount = '';
+    state.posDueDate = '';
     closeMobileCartDrawer();
     saveState();
     renderAll();
-    showToast(`Transaksi ${invId} berhasil & masuk Jurnal ERP!`);
+    showToast(isCredit
+      ? `Nota Kasbon ${invId} dicatat! Sisa piutang ${rp(remainingDue)}`
+      : `Transaksi ${invId} berhasil & masuk Jurnal ERP!`);
     openReceiptModal(tx);
   }
 
@@ -1681,12 +2194,173 @@
   }
 
   // =========================================================================
+  // 7B. VIEW: PIUTANG & KASBON RESELLER / GROSIR
+  // =========================================================================
+  function renderDebtsView() {
+    const creditTxs = state.transactions.filter(t =>
+      t.paymentStatus !== 'paid' || (Array.isArray(t.payments) && t.payments.length > 1) || t.dueDate
+    );
+    const unpaidTxs = state.transactions.filter(t => (t.remainingDue || 0) > 0);
+    const totalRemaining = unpaidTxs.reduce((s, t) => s + (t.remainingDue || 0), 0);
+    const totalCollected = creditTxs.reduce((s, t) => s + (t.paidAmount || 0), 0);
+
+    const visibleTxs = creditTxs.filter(t => {
+      if (state.debtFilter === 'unpaid') return (t.remainingDue || 0) > 0;
+      if (state.debtFilter === 'paid') return (t.remainingDue || 0) === 0;
+      return true;
+    });
+
+    return `
+      <div class="space-y-5 view-enter">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="card-surface p-4 border-l-4 border-l-amber-500">
+            <div class="text-xs font-semibold text-stone-500">Total Piutang Belum Lunas</div>
+            <div class="text-2xl font-extrabold text-amber-800 mt-1">${rp(totalRemaining)}</div>
+            <div class="text-[11px] text-stone-500 mt-0.5">Akun 1-103 Piutang Usaha</div>
+          </div>
+          <div class="card-surface p-4 border-l-4 border-l-red-500">
+            <div class="text-xs font-semibold text-stone-500">Nota Kasbon Aktif</div>
+            <div class="text-2xl font-extrabold text-red-700 mt-1">${unpaidTxs.length} Nota</div>
+            <div class="text-[11px] text-stone-500 mt-0.5">Menunggu pelunasan / cicilan</div>
+          </div>
+          <div class="card-surface p-4 border-l-4 border-l-emerald-600">
+            <div class="text-xs font-semibold text-stone-500">Sudah Masuk (DP &amp; Cicilan)</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1">${rp(totalCollected)}</div>
+            <div class="text-[11px] text-stone-500 mt-0.5">Otomatis tercatat ke Kas / Bank</div>
+          </div>
+        </div>
+
+        <div class="card-surface p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-stone-900">Buku Piutang &amp; Kasbon Pelanggan / Reseller</h3>
+              <p class="text-xs text-stone-500">Catat pembayaran DP/cicilan atau kirim pengingat tagihan sopan langsung ke WhatsApp.</p>
+            </div>
+            <div class="inline-flex bg-stone-100 p-1 rounded-xl border border-stone-200 self-start">
+              <button data-debt-filter="unpaid" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.debtFilter === 'unpaid' ? 'bg-haebah text-amber-100' : 'text-stone-600'}">Belum Lunas (${unpaidTxs.length})</button>
+              <button data-debt-filter="paid" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.debtFilter === 'paid' ? 'bg-haebah text-amber-100' : 'text-stone-600'}">Sudah Lunas</button>
+              <button data-debt-filter="all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.debtFilter === 'all' ? 'bg-haebah text-amber-100' : 'text-stone-600'}">Semua (${creditTxs.length})</button>
+            </div>
+          </div>
+
+          ${visibleTxs.length === 0 ? `
+            <div class="py-10 text-center text-stone-400 text-xs">
+              <i data-lucide="wallet" class="w-9 h-9 mx-auto mb-2 opacity-40"></i>
+              Tidak ada catatan piutang pada filter ini. Untuk membuat kasbon baru, pilih mode <strong>Kasbon / Tempo</strong> di Kasir POS.
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${visibleTxs.map(tx => {
+                const paid = tx.paidAmount || 0;
+                const rem = tx.remainingDue || 0;
+                const pct = tx.total > 0 ? Math.min(100, Math.round((paid / tx.total) * 100)) : 100;
+                const isDone = rem <= 0;
+                return `
+                  <div class="p-4 rounded-2xl border ${isDone ? 'border-emerald-200 bg-emerald-50/30' : 'border-amber-300 bg-amber-50/25'} space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-sm font-extrabold text-stone-900">${escapeHtml(tx.customer)}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">${isDone ? 'LUNAS' : 'BELUM LUNAS'}</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-stone-500 mt-0.5">${escapeHtml(tx.id)} &bull; ${fmtDateTime(tx.date)}</div>
+                        ${tx.dueDate ? `<div class="text-[11px] font-semibold text-amber-800 mt-0.5">Jatuh Tempo: ${escapeHtml(tx.dueDate)}</div>` : ''}
+                      </div>
+                      <span class="px-2 py-0.5 rounded border text-[10px] font-bold shrink-0 ${tierBadgeClass(tx.tier)}">${tierLabel(tx.tier)}</span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-stone-600">Terbayar: <strong class="text-emerald-700">${rp(paid)}</strong> / ${rp(tx.total)}</span>
+                        <span class="font-extrabold ${isDone ? 'text-emerald-700' : 'text-red-700'}">${isDone ? '100% Lunas' : 'Sisa: ' + rp(rem)}</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                        <div class="h-full rounded-full transition-all ${isDone ? 'bg-emerald-600' : 'bg-amber-500'}" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+
+                    ${Array.isArray(tx.payments) && tx.payments.length > 0 ? `
+                      <div class="text-[11px] text-stone-600 bg-white/80 rounded-xl p-2.5 border border-stone-200 space-y-1">
+                        <div class="text-[10px] font-bold uppercase text-stone-400">Riwayat Pembayaran</div>
+                        ${tx.payments.map(pm => `
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="truncate">${fmtDateTime(pm.date)} &bull; ${escapeHtml(pm.method)} (${escapeHtml(pm.note || '-')})</span>
+                            <strong class="text-emerald-700 shrink-0">+${rp(pm.amount)}</strong>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      ${!isDone ? `
+                        <button data-open-pay-debt="${escapeHtml(tx.id)}" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                          <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Catat Bayar / Cicil
+                        </button>
+                        <button data-remind-wa="${escapeHtml(tx.id)}" type="button" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Tagih WA
+                        </button>
+                      ` : ''}
+                      <button data-debt-receipt="${escapeHtml(tx.id)}" type="button" class="py-2 px-3 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 text-xs font-semibold flex items-center justify-center gap-1.5">
+                        <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Struk
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindDebtsEvents() {
+    document.querySelectorAll('[data-debt-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.debtFilter = btn.dataset.debtFilter;
+        renderMainOnly();
+      });
+    });
+
+    document.querySelectorAll('[data-open-pay-debt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tx = state.transactions.find(t => t.id === btn.dataset.openPayDebt);
+        if (tx) openPayDebtModal(tx);
+      });
+    });
+
+    document.querySelectorAll('[data-remind-wa]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tx = state.transactions.find(t => t.id === btn.dataset.remindWa);
+        if (!tx) return;
+        openWhatsApp(tx.customerPhone || '', buildWaDebtReminderText(tx));
+      });
+    });
+
+    document.querySelectorAll('[data-debt-receipt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tx = state.transactions.find(t => t.id === btn.dataset.debtReceipt);
+        if (tx) openReceiptModal(tx);
+      });
+    });
+  }
+
+  // =========================================================================
   // 8. VIEW: RIWAYAT TRANSAKSI & SHIFT KASIR
   // =========================================================================
   function renderHistoryView() {
     const isOwner = state.role === 'owner';
-    const tunaiTotal = state.transactions.filter(t => t.payment === 'Tunai').reduce((s, t) => s + t.total, 0);
-    const nonTunaiTotal = state.transactions.filter(t => t.payment !== 'Tunai').reduce((s, t) => s + t.total, 0);
+    let tunaiTotal = 0;
+    let nonTunaiTotal = 0;
+    state.transactions.forEach(t => {
+      const pays = Array.isArray(t.payments) && t.payments.length > 0
+        ? t.payments
+        : [{ method: t.payment, amount: t.paidAmount != null ? t.paidAmount : t.total }];
+      pays.forEach(p => {
+        if (p.method === 'Tunai') tunaiTotal += Number(p.amount) || 0;
+        else nonTunaiTotal += Number(p.amount) || 0;
+      });
+    });
     const totalPcs = state.transactions.reduce((s, t) => s + t.items.reduce((a, b) => a + b.qty, 0), 0);
 
     return `
@@ -1746,15 +2420,24 @@
                     </td>
                     <td class="py-3 px-3">
                       <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-bold ${tierBadgeClass(tx.tier)}">${tierLabel(tx.tier)}</span>
-                      <div class="text-[11px] text-stone-600 mt-0.5">${escapeHtml(tx.payment)}</div>
+                      <span class="inline-block ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${(tx.remainingDue || 0) > 0 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">${(tx.remainingDue || 0) > 0 ? 'Kasbon' : 'Lunas'}</span>
+                      <div class="text-[11px] text-stone-600 mt-0.5">${escapeHtml(tx.payment)}${(tx.remainingDue || 0) > 0 ? ` • Sisa ${rp(tx.remainingDue)}` : ''}</div>
                     </td>
                     <td class="py-3 px-3 text-stone-700">${escapeHtml(tx.cashier)}</td>
-                    <td class="py-3 px-3 text-right font-extrabold text-haebah">${rp(tx.total)}</td>
+                    <td class="py-3 px-3 text-right">
+                      <div class="font-extrabold text-haebah">${rp(tx.total)}</div>
+                      ${(tx.discountAmount || 0) > 0 ? `<div class="text-[10px] text-emerald-700">Diskon -${rp(tx.discountAmount)}</div>` : ''}
+                    </td>
                     ${isOwner ? `<td class="py-3 px-3 text-right font-bold text-emerald-700">${rp(tx.total - tx.totalHpp)}</td>` : ''}
                     <td class="py-3 px-3 text-center">
-                      <button data-view-receipt="${escapeHtml(tx.id)}" type="button" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-amber-100 text-stone-800 font-semibold text-[11px] inline-flex items-center gap-1">
-                        <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Lihat
-                      </button>
+                      <div class="inline-flex gap-1">
+                        <button data-view-receipt="${escapeHtml(tx.id)}" type="button" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-amber-100 text-stone-800 font-semibold text-[11px] inline-flex items-center gap-1">
+                          <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Struk
+                        </button>
+                        <button data-wa-receipt="${escapeHtml(tx.id)}" type="button" title="Kirim Struk ke WhatsApp" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 inline-flex items-center">
+                          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 `).join('')}
@@ -1771,6 +2454,13 @@
       btn.addEventListener('click', () => {
         const tx = state.transactions.find(t => t.id === btn.dataset.viewReceipt);
         if (tx) openReceiptModal(tx);
+      });
+    });
+
+    document.querySelectorAll('[data-wa-receipt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tx = state.transactions.find(t => t.id === btn.dataset.waReceipt);
+        if (tx) openWhatsApp(tx.customerPhone || '', buildWaReceiptText(tx));
       });
     });
 
@@ -2130,24 +2820,35 @@
   // 12. VIEW: ERP AKUNTANSI PSAK EMKM (OWNER ONLY)
   // =========================================================================
   function renderAccountingView() {
-    const revRetail = state.transactions.filter(t => t.tier === 'retail').reduce((s, t) => s + t.total, 0);
-    const revReseller = state.transactions.filter(t => t.tier === 'reseller').reduce((s, t) => s + t.total, 0);
-    const revWholesale = state.transactions.filter(t => t.tier === 'wholesale').reduce((s, t) => s + t.total, 0);
-    const totalRev = revRetail + revReseller + revWholesale;
+    const revRetail = state.transactions.filter(t => t.tier === 'retail').reduce((s, t) => s + (t.subtotal || t.total), 0);
+    const revReseller = state.transactions.filter(t => t.tier === 'reseller').reduce((s, t) => s + (t.subtotal || t.total), 0);
+    const revWholesale = state.transactions.filter(t => t.tier === 'wholesale').reduce((s, t) => s + (t.subtotal || t.total), 0);
+    const totalDiscounts = state.transactions.reduce((s, t) => s + (t.discountAmount || 0), 0);
+    const totalRev = revRetail + revReseller + revWholesale - totalDiscounts;
     const totalHpp = state.transactions.reduce((s, t) => s + t.totalHpp, 0);
     const grossProfit = totalRev - totalHpp;
     const totalExp = state.expenses.reduce((s, e) => s + e.amount, 0);
     const netProfit = grossProfit - totalExp;
     const pphUmkm = totalRev * 0.005;
 
-    const cashSales = state.transactions.filter(t => t.payment === 'Tunai').reduce((s, t) => s + t.total, 0);
-    const bankSales = state.transactions.filter(t => t.payment !== 'Tunai').reduce((s, t) => s + t.total, 0);
+    let cashSales = 0;
+    let bankSales = 0;
+    state.transactions.forEach(t => {
+      const pays = Array.isArray(t.payments) && t.payments.length > 0
+        ? t.payments
+        : [{ method: t.payment, amount: t.paidAmount != null ? t.paidAmount : t.total }];
+      pays.forEach(p => {
+        if (p.method === 'Tunai') cashSales += Number(p.amount) || 0;
+        else bankSales += Number(p.amount) || 0;
+      });
+    });
+    const totalPiutang = state.transactions.reduce((s, t) => s + (t.remainingDue || 0), 0);
     const cashExp = state.expenses.filter(e => e.source.startsWith('1-101')).reduce((s, e) => s + e.amount, 0);
     const bankExp = state.expenses.filter(e => e.source.startsWith('1-102')).reduce((s, e) => s + e.amount, 0);
     const kasAkhir = 2500000 + cashSales - cashExp;
     const bankAkhir = 4000000 + bankSales - bankExp;
     const persediaanVal = state.products.reduce((s, p) => s + p.stock * p.hpp, 0);
-    const totalAset = kasAkhir + bankAkhir + persediaanVal;
+    const totalAset = kasAkhir + bankAkhir + totalPiutang + persediaanVal;
 
     return `
       <div class="space-y-5 view-enter">
@@ -2180,7 +2881,8 @@
               <div class="flex justify-between"><span>4-101 Penjualan Eceran</span><span class="font-semibold">${rp(revRetail)}</span></div>
               <div class="flex justify-between"><span>4-102 Penjualan Reseller</span><span class="font-semibold">${rp(revReseller)}</span></div>
               <div class="flex justify-between"><span>4-103 Penjualan Grosir</span><span class="font-semibold">${rp(revWholesale)}</span></div>
-              <div class="flex justify-between font-bold text-stone-900 pt-1 border-t border-stone-200"><span>Total Pendapatan</span><span>${rp(totalRev)}</span></div>
+              ${totalDiscounts > 0 ? `<div class="flex justify-between text-red-700"><span>4-109 Potongan / Diskon Penjualan</span><span>(${rp(totalDiscounts)})</span></div>` : ''}
+              <div class="flex justify-between font-bold text-stone-900 pt-1 border-t border-stone-200"><span>Total Pendapatan Bersih</span><span>${rp(totalRev)}</span></div>
 
               <div class="font-bold text-stone-500 uppercase text-[10px] pt-2">Harga Pokok Penjualan</div>
               <div class="flex justify-between text-red-700"><span>5-101 Harga Pokok Penjualan (HPP)</span><span>(${rp(totalHpp)})</span></div>
@@ -2211,6 +2913,7 @@
               <div class="font-bold text-stone-500 uppercase text-[10px]">Aset Lancar</div>
               <div class="flex justify-between p-2.5 rounded-lg bg-stone-50"><span>1-101 Kas Toko (Tunai)</span><span class="font-bold">${rp(kasAkhir)}</span></div>
               <div class="flex justify-between p-2.5 rounded-lg bg-stone-50"><span>1-102 Bank / QRIS / Marketplace</span><span class="font-bold">${rp(bankAkhir)}</span></div>
+              <div class="flex justify-between p-2.5 rounded-lg bg-amber-50/70"><span>1-103 Piutang Usaha (Kasbon)</span><span class="font-bold text-amber-900">${rp(totalPiutang)}</span></div>
               <div class="flex justify-between p-2.5 rounded-lg bg-stone-50"><span>1-201 Persediaan Barang Dagang (HPP)</span><span class="font-bold">${rp(persediaanVal)}</span></div>
               <div class="flex justify-between font-extrabold text-sm text-haebah pt-2 border-t-2 border-stone-300">
                 <span>TOTAL ASET LANCAR</span>
@@ -2342,6 +3045,8 @@
   }
 
   function openReceiptModal(tx) {
+    currentReceiptTx = tx;
+    const isCredit = (tx.remainingDue || 0) > 0;
     const lines = [
       `<div class="text-center border-b border-dashed border-stone-400 pb-2.5 mb-2">`,
       `<img src="./logo-icon-192.png" alt="HAEBAH" class="w-10 h-10 rounded-lg mx-auto mb-1.5 object-cover border border-stone-300" />`,
@@ -2354,6 +3059,7 @@
       `<div>Kasir   : ${escapeHtml(tx.cashier)}</div>`,
       `<div>Pembeli : ${escapeHtml(tx.customer)}</div>`,
       `<div>Tier    : ${tierLabel(tx.tier)} (${escapeHtml(tx.payment)})</div>`,
+      `<div>Status  : <strong>${isCredit ? 'BELUM LUNAS / KASBON' : 'LUNAS'}</strong></div>`,
       `</div>`,
       `<div class="space-y-1.5 border-b border-dashed border-stone-400 pb-2 mb-2">`,
       ...tx.items.map(i => `
@@ -2367,14 +3073,19 @@
       `),
       `</div>`,
       `<div class="space-y-1 text-xs">`,
+      (tx.discountAmount || 0) > 0 ? `<div class="flex justify-between"><span>Subtotal</span><span>${rp(tx.subtotal || tx.total + tx.discountAmount)}</span></div>` : '',
+      (tx.discountAmount || 0) > 0 ? `<div class="flex justify-between"><span>Diskon${tx.voucherCode ? ' (' + escapeHtml(tx.voucherCode) + ')' : ''}</span><span>-${rp(tx.discountAmount)}</span></div>` : '',
       `<div class="flex justify-between font-extrabold text-sm"><span>TOTAL</span><span>${rp(tx.total)}</span></div>`,
-      `<div class="flex justify-between"><span>Bayar (${escapeHtml(tx.payment)})</span><span>${rp(tx.cashReceived)}</span></div>`,
-      `<div class="flex justify-between"><span>Kembalian</span><span>${rp(tx.change)}</span></div>`,
+      isCredit
+        ? `<div class="flex justify-between"><span>Sudah Dibayar / DP</span><span>${rp(tx.paidAmount || 0)}</span></div><div class="flex justify-between font-extrabold"><span>SISA PIUTANG</span><span>${rp(tx.remainingDue || 0)}</span></div>${tx.dueDate ? `<div class="flex justify-between text-[10px]"><span>Jatuh Tempo</span><span>${escapeHtml(tx.dueDate)}</span></div>` : ''}`
+        : `<div class="flex justify-between"><span>Bayar (${escapeHtml(tx.payment)})</span><span>${rp(tx.cashReceived)}</span></div><div class="flex justify-between"><span>Kembalian</span><span>${rp(tx.change)}</span></div>`,
       `</div>`,
       `<div class="text-center text-[10px] text-stone-500 mt-3 pt-2 border-t border-dashed border-stone-400">Jazakumullahu Khairan<br/>Terima kasih telah berbelanja di Haebah!</div>`
-    ].join('');
+    ].filter(Boolean).join('');
 
     document.getElementById('receiptPrintArea').innerHTML = lines;
+    const waInp = document.getElementById('receiptWaPhoneInput');
+    if (waInp) waInp.value = tx.customerPhone || '';
     const m = document.getElementById('receiptModal');
     m.classList.remove('hidden');
     m.classList.add('flex');
@@ -2390,6 +3101,7 @@
     document.getElementById('productModalTitle').textContent = prod ? 'Edit Produk, Foto & 3 Harga' : 'Tambah Produk Baru';
     document.getElementById('prodId').value = prod ? prod.id : '';
     document.getElementById('prodSku').value = prod ? prod.sku : `HBH-PRD-${String(state.products.length + 1).padStart(3, '0')}`;
+    document.getElementById('prodBarcode').value = prod ? (prod.barcode || prod.sku || '') : '';
     document.getElementById('prodCategory').value = prod ? prod.category : 'Kopyah / Peci';
     document.getElementById('prodName').value = prod ? prod.name : '';
     document.getElementById('prodHpp').value = prod ? prod.hpp : '';
@@ -2446,6 +3158,89 @@
     m.classList.remove('flex');
   }
 
+  function openPayDebtModal(tx) {
+    document.getElementById('payDebtTxId').value = tx.id;
+    document.getElementById('payDebtSubtitle').textContent = tx.id;
+    document.getElementById('payDebtCustomer').textContent = tx.customer;
+    document.getElementById('payDebtTotal').textContent = rp(tx.total);
+    document.getElementById('payDebtRemaining').textContent = rp(tx.remainingDue || 0);
+    document.getElementById('payDebtAmountInput').value = tx.remainingDue || 0;
+    document.getElementById('payDebtAmountInput').max = tx.remainingDue || 0;
+    document.getElementById('payDebtNote').value = `Cicilan ke-${(tx.payments?.length || 0) + 1}`;
+    const m = document.getElementById('payDebtModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function closePayDebtModal() {
+    const m = document.getElementById('payDebtModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  async function openScannerModal() {
+    const m = document.getElementById('scannerModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    document.getElementById('manualBarcodeInput').value = '';
+    const statusEl = document.getElementById('scannerStatusText');
+    if (statusEl) {
+      statusEl.innerHTML = `<i data-lucide="camera" class="w-8 h-8 mx-auto text-amber-300/70"></i><div>Mengaktifkan kamera scanner...</div>`;
+    }
+    if (typeof lucide !== 'undefined') lucide.createIcons({ nodes: [m] });
+
+    if (typeof Html5Qrcode === 'undefined') {
+      if (statusEl) statusEl.innerHTML = `<div>Library scanner tidak tersedia offline. Gunakan input kode SKU manual di bawah.</div>`;
+      return;
+    }
+
+    try {
+      await stopQrScanner();
+      qrScannerInstance = new Html5Qrcode('barcodeReaderBox');
+      await qrScannerInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 140 } },
+        decodedText => {
+          const now = Date.now();
+          if (decodedText === lastScannedCode && now - lastScannedTime < 1400) return;
+          lastScannedCode = decodedText;
+          lastScannedTime = now;
+          addProductByCode(decodedText);
+        },
+        () => {}
+      );
+    } catch (err) {
+      const box = document.getElementById('barcodeReaderBox');
+      if (box) {
+        box.innerHTML = `<div class="p-4 text-center text-stone-300 text-xs space-y-1.5">
+          <div class="font-bold text-amber-300">Kamera tidak dapat diakses / belum diizinkan</div>
+          <div>Izinkan akses kamera di browser atau ketik / scan kode SKU di kolom bawah ini.</div>
+        </div>`;
+      }
+    }
+  }
+
+  async function stopQrScanner() {
+    if (qrScannerInstance) {
+      try {
+        if (qrScannerInstance.isScanning) await qrScannerInstance.stop();
+        qrScannerInstance.clear();
+      } catch (e) {}
+      qrScannerInstance = null;
+    }
+  }
+
+  async function closeScannerModal() {
+    await stopQrScanner();
+    const box = document.getElementById('barcodeReaderBox');
+    if (box) {
+      box.innerHTML = `<div id="scannerStatusText" class="text-center px-4 space-y-2"><i data-lucide="camera" class="w-8 h-8 mx-auto text-amber-300/70"></i><div>Menyiapkan kamera scanner...</div></div>`;
+    }
+    const m = document.getElementById('scannerModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
   // =========================================================================
   // 14. RENDER ENGINE & GLOBAL LISTENERS
   // =========================================================================
@@ -2460,6 +3255,10 @@
       case 'price_recap':
         main.innerHTML = renderPriceRecapView();
         bindPriceRecapEvents();
+        break;
+      case 'debts':
+        main.innerHTML = renderDebtsView();
+        bindDebtsEvents();
         break;
       case 'history':
         main.innerHTML = renderHistoryView();
@@ -2616,6 +3415,78 @@
     // Receipt modal
     document.getElementById('closeReceiptModalBtn').addEventListener('click', closeReceiptModal);
     document.getElementById('printReceiptBtn').addEventListener('click', () => window.print());
+    document.getElementById('sendWaReceiptBtn').addEventListener('click', () => {
+      if (!currentReceiptTx) return;
+      const phone = document.getElementById('receiptWaPhoneInput')?.value.trim() || currentReceiptTx.customerPhone || '';
+      if (phone) {
+        currentReceiptTx.customerPhone = phone;
+        saveState();
+      }
+      openWhatsApp(phone, buildWaReceiptText(currentReceiptTx));
+    });
+
+    // Scanner modal
+    document.getElementById('closeScannerModalBtn').addEventListener('click', closeScannerModal);
+    document.getElementById('manualBarcodeSubmitBtn').addEventListener('click', () => {
+      const inp = document.getElementById('manualBarcodeInput');
+      const code = inp.value.trim();
+      if (!code) return;
+      if (addProductByCode(code)) {
+        inp.value = '';
+      }
+    });
+    document.getElementById('manualBarcodeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('manualBarcodeSubmitBtn').click();
+      }
+    });
+
+    // Pay Debt / Kasbon modal
+    document.getElementById('closePayDebtModalBtn').addEventListener('click', closePayDebtModal);
+    document.getElementById('cancelPayDebtModalBtn').addEventListener('click', closePayDebtModal);
+    document.getElementById('payDebtFullBtn').addEventListener('click', () => {
+      const txId = document.getElementById('payDebtTxId').value;
+      const tx = state.transactions.find(t => t.id === txId);
+      if (tx) document.getElementById('payDebtAmountInput').value = tx.remainingDue || 0;
+    });
+    document.getElementById('payDebtForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const txId = document.getElementById('payDebtTxId').value;
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const maxRem = tx.remainingDue || 0;
+      const payAmt = Math.min(maxRem, Math.max(1000, Number(document.getElementById('payDebtAmountInput').value) || 0));
+      const method = document.getElementById('payDebtMethod').value;
+      const note = document.getElementById('payDebtNote').value.trim() || 'Cicilan piutang';
+      const actor = state.role === 'owner' ? state.userName : state.staffName;
+      const now = new Date().toISOString();
+
+      tx.paidAmount = (tx.paidAmount || 0) + payAmt;
+      tx.remainingDue = Math.max(0, tx.total - tx.paidAmount);
+      tx.paymentStatus = tx.remainingDue === 0 ? 'paid' : 'partial';
+      if (!Array.isArray(tx.payments)) tx.payments = [];
+      tx.payments.push({ date: now, amount: payAmt, method, note, actor });
+
+      const cashAcc = method === 'Tunai' ? '1-101 Kas Toko' : '1-102 Bank / QRIS';
+      state.journals.unshift({
+        id: 'JRN-DEBT-' + Date.now().toString().slice(-4),
+        date: now,
+        ref: tx.id,
+        desc: `Pelunasan/Cicilan Piutang (${tx.customer}) - ${note}`,
+        debitAcc: cashAcc,
+        creditAcc: '1-103 Piutang Usaha',
+        amount: payAmt,
+        actor
+      });
+
+      saveState();
+      closePayDebtModal();
+      renderAll();
+      showToast(tx.remainingDue === 0
+        ? `Piutang ${tx.customer} (${tx.id}) LUNAS!`
+        : `Cicilan ${rp(payAmt)} tercatat. Sisa: ${rp(tx.remainingDue)}`);
+    });
     document.getElementById('copyReceiptBtn').addEventListener('click', () => {
       const text = document.getElementById('receiptPrintArea').innerText;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2671,9 +3542,12 @@
     document.getElementById('productForm').addEventListener('submit', e => {
       e.preventDefault();
       const id = document.getElementById('prodId').value;
+      const skuVal = document.getElementById('prodSku').value.trim();
+      const barcodeVal = document.getElementById('prodBarcode').value.trim() || skuVal;
       const payload = {
         id: id || 'p_' + Date.now(),
-        sku: document.getElementById('prodSku').value.trim(),
+        sku: skuVal,
+        barcode: barcodeVal,
         category: document.getElementById('prodCategory').value,
         name: document.getElementById('prodName').value.trim(),
         hpp: Number(document.getElementById('prodHpp').value) || 0,
@@ -2824,6 +3698,8 @@
         closeProductModal();
         closeStockModal();
         closeExpenseModal();
+        closePayDebtModal();
+        closeScannerModal();
       }
     });
 
