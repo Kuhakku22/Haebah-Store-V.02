@@ -22,137 +22,127 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-3 sm:px-0"></div>
 
-  <!-- LOGIN GATE SCREEN (Always shown on new browser/tab session) -->
-  <section id="loginScreen" class="login-overlay fixed inset-0 z-[80] overflow-y-auto flex items-stretch">
-    <div class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-12">
+  <!-- LOGIN GATE COVER (Clean Full Brand Artwork + Centered Login Trigger Button) -->
+  <section id="loginScreen" class="login-cover fixed inset-0 z-[80] flex flex-col justify-between overflow-hidden select-none">
+    <!-- Full Clean Background Artwork (No text overlapping the logo) -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <img src="./logo-full.jpg" alt="HAEBAH Official Store — Wear your Dignity" class="w-full h-full object-cover object-center opacity-40 blur-2xl scale-110" />
+      <img src="./logo-full.jpg" alt="HAEBAH Official Store — Wear your Dignity" class="absolute inset-0 m-auto max-w-[92vw] max-h-[76vh] w-auto h-auto object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)]" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75"></div>
+    </div>
 
-      <!-- Left Hero Brand Panel (Desktop) / Compact Top Banner (Mobile) -->
-      <div class="login-hero-panel relative lg:col-span-6 xl:col-span-7 flex flex-col justify-between p-5 sm:p-8 lg:p-12 overflow-hidden min-h-[200px] sm:min-h-[240px] lg:min-h-screen">
-        <!-- Background Brand Artwork -->
-        <img src="./logo-full.jpg" alt="HAEBAH Official Store — Wear your Dignity" class="absolute inset-0 w-full h-full object-cover object-center opacity-90 lg:opacity-95" />
-        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-black/80 lg:from-black/55 lg:via-black/15 lg:to-black/80"></div>
-
-        <!-- Top Strip on Hero -->
-        <div class="relative z-10 flex items-center justify-between gap-3">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-amber-400/35 text-amber-200 text-[11px] font-bold">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-            HAEBAH POS &amp; ERP v2.1
-          </div>
-          <div id="loginClock" class="text-[11px] font-mono text-amber-100/90 bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15"></div>
-        </div>
-
-        <!-- Bottom Copy on Hero (Desktop focus) -->
-        <div class="relative z-10 hidden lg:block space-y-3 max-w-lg">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/30 text-amber-200 text-[11px] font-semibold">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Sistem Kasir &amp; Akuntansi PSAK EMKM
-          </div>
-          <h2 class="font-brand text-3xl xl:text-4xl font-bold text-amber-100 leading-tight drop-shadow">
-            Kelola Transaksi, Stok &amp; Keuangan Toko dalam Satu Layar.
-          </h2>
-          <p class="text-xs text-stone-200/85 leading-relaxed">
-            Dilengkapi 3 tingkat harga (Eceran, Reseller, Grosir), Rekap Per Harga otomatis, serta kontrol akses terpisah untuk Owner dan Karyawan Kasir.
-          </p>
-        </div>
+    <!-- Top Glass Bar -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5 flex items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-amber-400/35 text-amber-200 text-[11px] font-bold shadow">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+        HAEBAH POS &amp; ERP v2.1
       </div>
-
-      <!-- Right Login Form & PIN Keypad -->
-      <div class="lg:col-span-6 xl:col-span-5 flex flex-col justify-center items-center p-5 sm:p-8 lg:p-10 relative bg-[var(--bg-app)]">
-        <!-- Theme Toggle Corner Button -->
-        <button id="loginThemeToggleBtn" type="button" title="Ganti Tema Terang / Gelap" class="absolute top-4 right-4 p-2.5 rounded-xl border border-theme bg-white hover:bg-stone-100 text-theme-secondary transition flex items-center justify-center shadow-sm">
+      <div class="flex items-center gap-2">
+        <div id="loginClock" class="hidden sm:inline-flex items-center text-[11px] font-mono text-amber-100/90 bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15"></div>
+        <button id="loginThemeToggleBtn" type="button" title="Ganti Tema Terang / Gelap" class="p-2 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/15 text-amber-200 transition flex items-center justify-center">
           <i id="loginThemeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
+      </div>
+    </header>
 
-        <div class="w-full max-w-md space-y-5">
-          <!-- Title -->
-          <div class="text-center lg:text-left space-y-1">
-            <div class="inline-flex lg:hidden items-center justify-center w-12 h-12 rounded-2xl border border-gold/80 overflow-hidden shadow-md mb-1 bg-[#1C1410]">
+    <!-- Middle Spacer (keeps HAEBAH Wear your Dignity logo 100% unobstructed) -->
+    <div class="flex-1"></div>
+
+    <!-- Bottom Centered Login Trigger Bar -->
+    <footer class="relative z-10 w-full px-4 pb-7 sm:pb-10 flex flex-col items-center gap-3 text-center">
+      <button id="openLoginPopupBtn" type="button" class="login-gold-btn px-8 py-3.5 rounded-full font-extrabold text-sm tracking-wide flex items-center gap-2.5 cursor-pointer">
+        <i data-lucide="log-in" class="w-4 h-4"></i>
+        <span>Login ke Sistem Kasir</span>
+      </button>
+      <p class="text-[11px] text-amber-100/70 tracking-wide">
+        Klik tombol Login atau tekan <kbd class="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[10px] text-amber-200">Enter</kbd> untuk masuk
+      </p>
+    </footer>
+
+    <!-- CENTERED ELEGANT LOGIN POP-UP MODAL -->
+    <div id="loginPopupModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
+      <div id="loginPopupBackdrop" class="absolute inset-0"></div>
+      <div class="login-popup-card relative w-full max-w-[390px] rounded-3xl overflow-hidden">
+        <!-- Pop-up Header -->
+        <div class="bg-haebah-dark haebah-pattern px-5 py-3.5 border-b border-amber-400/25 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl border border-gold/80 overflow-hidden shrink-0 shadow bg-[#1C1410]">
               <img src="./logo-icon-192.png" alt="HAEBAH" class="w-full h-full object-cover" />
             </div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-theme-primary tracking-tight">Masuk ke Sistem Kasir</h1>
-            <p class="text-xs text-theme-muted">Pilih profil pengguna lalu masukkan PIN keamanan Anda</p>
-          </div>
-
-          <!-- Role Selector Cards -->
-          <div class="grid grid-cols-2 gap-3">
-            <button id="loginRoleOwnerBtn" type="button" class="text-left p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50/70 transition flex flex-col gap-1.5 shadow-sm">
-              <div class="flex items-center justify-between">
-                <div class="w-9 h-9 rounded-xl bg-haebah text-amber-200 flex items-center justify-center shadow-sm">
-                  <i data-lucide="crown" class="w-4 h-4"></i>
-                </div>
-                <span id="loginOwnerCheck" class="w-5 h-5 rounded-full bg-amber-500 text-stone-950 flex items-center justify-center">
-                  <i data-lucide="check" class="w-3 h-3"></i>
-                </span>
-              </div>
-              <div class="font-extrabold text-sm text-stone-900">Owner / Pemilik</div>
-              <div class="text-[11px] text-stone-500 leading-snug">Akses penuh POS, HPP &amp; Akuntansi</div>
-            </button>
-
-            <button id="loginRoleStaffBtn" type="button" class="text-left p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-300 transition flex flex-col gap-1.5">
-              <div class="flex items-center justify-between">
-                <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
-                  <i data-lucide="badge-check" class="w-4 h-4"></i>
-                </div>
-                <span id="loginStaffCheck" class="w-5 h-5 rounded-full bg-emerald-600 text-white items-center justify-center hidden">
-                  <i data-lucide="check" class="w-3 h-3"></i>
-                </span>
-              </div>
-              <div class="font-extrabold text-sm text-stone-900">Karyawan / Kasir</div>
-              <div class="text-[11px] text-stone-500 leading-snug">Kasir POS, Rekap Harga &amp; Stok</div>
-            </button>
-          </div>
-
-          <!-- Staff Shift Name (Shown only when Staff selected) -->
-          <div id="loginStaffNameWrap" class="hidden">
-            <label class="block text-xs font-bold text-stone-700 mb-1">Nama Kasir / Karyawan Shift</label>
-            <input id="loginStaffNameInput" type="text" placeholder="Contoh: Kasir Shift 1 (Aisyah)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-
-          <!-- PIN Display & Keypad Card -->
-          <div class="card-surface p-4 sm:p-5 space-y-4">
-            <div class="text-center space-y-2">
-              <div class="flex items-center justify-between text-[11px] font-semibold text-stone-500">
-                <span>PIN Keamanan (4–6 Digit)</span>
-                <span id="loginDefaultHint" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Demo: 1234</span>
-              </div>
-
-              <!-- PIN Dots Row -->
-              <div id="loginPinDotsWrap" class="flex items-center justify-center gap-3 py-3 rounded-xl bg-stone-50 border border-stone-200">
-                <span class="pin-dot" data-pin-dot="0"></span>
-                <span class="pin-dot" data-pin-dot="1"></span>
-                <span class="pin-dot" data-pin-dot="2"></span>
-                <span class="pin-dot" data-pin-dot="3"></span>
-                <span class="pin-dot opacity-40" data-pin-dot="4"></span>
-                <span class="pin-dot opacity-40" data-pin-dot="5"></span>
-              </div>
-              <p id="loginPinError" class="text-xs font-semibold text-red-600 hidden">PIN tidak sesuai! Silakan periksa kembali.</p>
+            <div class="min-w-0">
+              <div class="font-brand text-sm font-bold text-amber-100 tracking-wide truncate">HAEBAH STORE</div>
+              <div class="text-[10px] text-amber-200/75 italic truncate">Akses Sistem Kasir &amp; ERP</div>
             </div>
+          </div>
+          <button id="closeLoginPopupBtn" type="button" title="Tutup" class="p-1.5 rounded-xl text-stone-400 hover:text-white hover:bg-white/10 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
 
-            <!-- Touch & Keyboard Numeric Keypad -->
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-pin-key="1" class="keypad-btn h-12 rounded-xl text-base font-extrabold">1</button>
-              <button type="button" data-pin-key="2" class="keypad-btn h-12 rounded-xl text-base font-extrabold">2</button>
-              <button type="button" data-pin-key="3" class="keypad-btn h-12 rounded-xl text-base font-extrabold">3</button>
-              <button type="button" data-pin-key="4" class="keypad-btn h-12 rounded-xl text-base font-extrabold">4</button>
-              <button type="button" data-pin-key="5" class="keypad-btn h-12 rounded-xl text-base font-extrabold">5</button>
-              <button type="button" data-pin-key="6" class="keypad-btn h-12 rounded-xl text-base font-extrabold">6</button>
-              <button type="button" data-pin-key="7" class="keypad-btn h-12 rounded-xl text-base font-extrabold">7</button>
-              <button type="button" data-pin-key="8" class="keypad-btn h-12 rounded-xl text-base font-extrabold">8</button>
-              <button type="button" data-pin-key="9" class="keypad-btn h-12 rounded-xl text-base font-extrabold">9</button>
-              <button type="button" id="loginPinClearBtn" class="keypad-btn h-12 rounded-xl text-xs font-bold text-stone-500">Hapus</button>
-              <button type="button" data-pin-key="0" class="keypad-btn h-12 rounded-xl text-base font-extrabold">0</button>
-              <button type="button" id="loginPinBackBtn" class="keypad-btn h-12 rounded-xl flex items-center justify-center text-stone-600" aria-label="Hapus 1 digit">
-                <i data-lucide="delete" class="w-5 h-5"></i>
+        <!-- Pop-up Body -->
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <!-- Elegant Segmented Tab Login -->
+          <div class="space-y-1.5">
+            <div class="login-tab-track grid grid-cols-2 gap-1">
+              <button id="loginRoleOwnerBtn" type="button" class="login-tab-btn active-owner py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5">
+                <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                <span>Owner</span>
+              </button>
+              <button id="loginRoleStaffBtn" type="button" class="login-tab-btn py-2 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5">
+                <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                <span>Karyawan</span>
               </button>
             </div>
+            <p id="loginRoleHintText" class="text-[11px] text-center text-stone-500">Akses penuh: POS, HPP, Master Produk &amp; Akuntansi</p>
+          </div>
 
-            <button id="loginSubmitBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#3B281E] to-[#563C2E] hover:from-[#271912] hover:to-[#3B281E] text-amber-100 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke HAEBAH POS
-            </button>
-
-            <div class="text-center text-[11px] text-stone-400">
-              Tips: Di laptop/PC, ketik angka PIN langsung di keyboard lalu tekan <strong>Enter</strong>.
+          <!-- Staff Shift Name (Shown only when Staff tab selected) -->
+          <div id="loginStaffNameWrap" class="hidden">
+            <div class="relative">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="loginStaffNameInput" type="text" placeholder="Nama Kasir Shift (misal: Aisyah)" class="w-full pl-8 pr-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
             </div>
           </div>
+
+          <!-- PIN Indicator Row -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-stone-500 px-0.5">
+              <span>Masukkan PIN (4–6 Digit)</span>
+              <span id="loginDefaultHint" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Demo: 1234</span>
+            </div>
+            <div id="loginPinDotsWrap" class="flex items-center justify-center gap-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200">
+              <span class="pin-dot" data-pin-dot="0"></span>
+              <span class="pin-dot" data-pin-dot="1"></span>
+              <span class="pin-dot" data-pin-dot="2"></span>
+              <span class="pin-dot" data-pin-dot="3"></span>
+              <span class="pin-dot opacity-40" data-pin-dot="4"></span>
+              <span class="pin-dot opacity-40" data-pin-dot="5"></span>
+            </div>
+            <p id="loginPinError" class="text-[11px] text-center font-semibold text-red-600 hidden">PIN salah! Silakan coba lagi.</p>
+          </div>
+
+          <!-- Compact Touch & Keyboard Keypad -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-pin-key="1" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">1</button>
+            <button type="button" data-pin-key="2" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">2</button>
+            <button type="button" data-pin-key="3" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">3</button>
+            <button type="button" data-pin-key="4" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">4</button>
+            <button type="button" data-pin-key="5" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">5</button>
+            <button type="button" data-pin-key="6" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">6</button>
+            <button type="button" data-pin-key="7" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">7</button>
+            <button type="button" data-pin-key="8" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">8</button>
+            <button type="button" data-pin-key="9" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">9</button>
+            <button type="button" id="loginPinClearBtn" class="keypad-btn h-10 sm:h-11 rounded-xl text-[11px] font-bold text-stone-500">Hapus</button>
+            <button type="button" data-pin-key="0" class="keypad-btn h-10 sm:h-11 rounded-xl text-sm font-extrabold">0</button>
+            <button type="button" id="loginPinBackBtn" class="keypad-btn h-10 sm:h-11 rounded-xl flex items-center justify-center text-stone-600" aria-label="Hapus 1 digit">
+              <i data-lucide="delete" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Submit Button -->
+          <button id="loginSubmitBtn" type="button" class="login-gold-btn w-full py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="unlock" class="w-4 h-4"></i> Masuk ke Sistem
+          </button>
         </div>
       </div>
     </div>
