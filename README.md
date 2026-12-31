@@ -2,12 +2,13 @@
 
 Aplikasi kasir berbasis web (POS) & ERP ringan untuk **Haebah Official Store** (*Wear Your Dignity*) dengan standar akuntansi **PSAK EMKM** dan kontrol akses berbasis peran (**Owner** & **Karyawan/Kasir**).
 
-## Fitur Utama (v2.1 Pro UI/UX)
+## Fitur Utama (v2.2 Kasir Pro)
 
-- **Tampilan Premium Khas Haebah + Dark/Light Mode**: Tema *Cream Boutique* (terang) & *Espresso Gold* (gelap), tipografi *Plus Jakarta Sans* & *Playfair Display*, serta grafik yang otomatis menyesuaikan tema.
-- **Foto Produk & Visual Kategori Butik**: Mendukung upload foto produk langsung dari HP/laptop (otomatis terkompres ringan), URL foto, atau ilustrasi SVG kategori butik otomatis.
-- **Optimal di HP/Tablet & Laptop/PC**: Navigasi bawah khusus HP (*Mobile Bottom Navigation*), *Floating Cart Bar* + *Bottom Sheet Drawer Keranjang* di HP/tablet, split-screen kasir di desktop, toggle katalog Kartu Foto vs List Kompak, serta pintasan keyboard `/` untuk cari produk.
-- **Kasir POS & Hitung Cepat**: Mendukung 3 tier harga (**Eceran**, **Reseller**, **Grosir/Kodian**), tombol tambah cepat (`+1`, `+5`, `+1 Kodi`), metode pembayaran (Tunai, QRIS, Transfer Bank, COD Marketplace), hitung kembalian otomatis, dan cetak/salin struk.
+- **Layar Login PIN & Keamanan**: Cover full-bleed logo resmi HAEBAH + pop-up tab login elegan (Owner / Karyawan), keypad PIN sentuh & keyboard fisik, kunci layar otomatis tiap sesi baru, dan fitur ubah PIN khusus Owner.
+- **Tampilan Premium Khas Haebah + Dark/Light Mode + Mini-Sidebar**: Tema *Cream Boutique* (terang) & *Espresso Gold* (gelap), sidebar desktop bisa diciutkan jadi mode icon-only (`Ctrl + B`), navigasi bawah mobile, dan drawer keranjang melayang di HP.
+- **Kasir Pro**: 3 tier harga (**Eceran**, **Reseller**, **Grosir/Kodian**), **Diskon (`Rp`/`%`) & Kode Voucher** (`HAEBAH10`, `RESELLER50`, `JUMATBERKAH`), **Scan Barcode/QR Kamera HP & Scanner USB**, serta **Kirim Struk 1-Klik ke WhatsApp**.
+- **Piutang & Kasbon Reseller/Grosir**: Transaksi mode tempo/DP, progres pelunasan, catat cicilan dengan jurnal otomatis ke akun `1-103 Piutang Usaha`, dan tombol **Tagih via WhatsApp**.
+- **Foto Produk & Visual Kategori Butik**: Upload foto produk langsung dari HP/laptop (otomatis terkompres ringan), URL foto, atau ilustrasi SVG kategori butik otomatis.
 - **Rekap Per Harga (Price-Bucket Recap)**: Mengelompokkan penjualan secara otomatis berdasarkan kategori & harga satuan (misal Peci 25k, 30k, dst.), plus kalkulator hitung cepat input kilat & ekspor CSV.
 - **Riwayat Transaksi & Shift Kasir**: Memantau setoran tunai vs non-tunai, cetak ulang struk, dan ekspor riwayat CSV.
 - **Stok & Buku Barang Keluar/Masuk**: Pemantauan stok real-time, peringatan batas minimum stok (*Reorder Point / ROP*), serta log mutasi barang masuk/keluar.
