@@ -200,6 +200,7 @@
 
     return {
       theme: 'light', // 'light' | 'dark'
+      sidebarCollapsed: false, // desktop mini icon-only sidebar
       posLayout: 'grid', // 'grid' | 'compact'
       role: 'owner', // 'owner' | 'staff'
       userName: 'Owner Haebah Official',
@@ -475,6 +476,29 @@
     { id: 'accounting', label: 'Akuntansi ERP (PSAK EMKM)', shortLabel: 'Akuntansi', icon: 'book-open-check', roles: ['owner'], subtitle: 'Jurnal Umum Double-Entry, Beban Operasional, Laba Rugi & Estimasi PPh UMKM 0,5%' }
   ];
 
+  function applySidebarCollapsed(collapsed) {
+    state.sidebarCollapsed = Boolean(collapsed);
+    const sidebar = document.getElementById('sidebar');
+    const toggleIcon = document.getElementById('desktopSidebarToggleIcon');
+    const roleBtn = document.getElementById('openRoleModalBtn');
+    if (sidebar) {
+      sidebar.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
+    }
+    if (toggleIcon) {
+      toggleIcon.setAttribute('data-lucide', state.sidebarCollapsed ? 'panel-left-open' : 'panel-left-close');
+    }
+    if (roleBtn) {
+      const roleTip = state.role === 'owner' ? 'Mode Owner — Klik untuk ganti' : `Mode Kasir (${state.staffName}) — Klik untuk ganti`;
+      roleBtn.setAttribute('data-tooltip', roleTip);
+    }
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function toggleDesktopSidebar() {
+    applySidebarCollapsed(!state.sidebarCollapsed);
+    saveState();
+  }
+
   function renderSidebar() {
     const isOwner = state.role === 'owner';
     const badge = document.getElementById('sidebarRoleBadge');
@@ -509,16 +533,16 @@
     const navEl = document.getElementById('sidebarNav');
     navEl.innerHTML = allowed.map(item => {
       if (item.type === 'divider') {
-        return `<div class="pt-4 pb-1.5 px-3 text-[10px] font-bold tracking-wider text-amber-400/75 uppercase">${item.label}</div>`;
+        return `<div class="nav-divider pt-4 pb-1.5 px-3 text-[10px] font-bold tracking-wider text-amber-400/75 uppercase">${item.label}</div>`;
       }
       const active = state.activeTab === item.id ? 'active' : '';
       const alertPill = item.id === 'stock_view' && lowStockCount > 0
-        ? `<span class="ml-auto px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/85 text-white">${lowStockCount}</span>`
+        ? `<span class="nav-badge-pill ml-auto px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/90 text-white">${lowStockCount}</span>`
         : '';
       return `
-        <button data-tab="${item.id}" class="nav-item ${active} w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-left">
+        <button data-tab="${item.id}" data-tooltip="${escapeHtml(item.label)}" title="${escapeHtml(item.label)}" class="nav-item ${active} w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-left">
           <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
-          <span class="truncate">${item.label}</span>
+          <span class="sidebar-hide-collapsed truncate">${item.label}</span>
           ${alertPill}
         </button>
       `;
@@ -908,7 +932,7 @@
                   <input id="posSearchInput" type="text" value="${escapeHtml(state.posSearch)}" placeholder="Cari nama peci, abaya, SKU, atau harga (tekan / untuk fokus)..." class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-stone-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
                   ${state.posSearch ? `<button id="clearPosSearchBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
                 </div>
-                <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+                <div class="flex sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   ${categories.map(c => `
                     <button data-pos-cat="${escapeHtml(c)}" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 ${state.posCategory === c ? 'bg-haebah text-amber-100 border-haebah shadow-sm' : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'}">${escapeHtml(c)}</button>
                   `).join('')}
@@ -2273,6 +2297,12 @@
     document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
     document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
 
+    document.getElementById('desktopSidebarToggleBtn').addEventListener('click', toggleDesktopSidebar);
+    document.getElementById('collapseSidebarBtn').addEventListener('click', toggleDesktopSidebar);
+    document.getElementById('sidebarLogoBtn').addEventListener('click', () => {
+      if (window.innerWidth >= 1024) toggleDesktopSidebar();
+    });
+
     document.getElementById('topThemeToggleBtn').addEventListener('click', toggleTheme);
     document.getElementById('sidebarThemeBtn').addEventListener('click', toggleTheme);
 
@@ -2470,8 +2500,13 @@
       showToast(`Beban ${rp(amount)} berhasil dicatat ke Jurnal PSAK EMKM!`);
     });
 
-    // Desktop keyboard shortcut: press "/" to focus product search in POS
+    // Desktop keyboard shortcuts: "/" to search POS, Ctrl+B to collapse sidebar, Esc to close modals
     document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        if (window.innerWidth >= 1024) toggleDesktopSidebar();
+        return;
+      }
       if (e.key === '/' && state.activeTab === 'pos' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
         const inp = document.getElementById('posSearchInput');
@@ -2499,6 +2534,7 @@
 
   // Boot
   applyTheme(state.theme);
+  applySidebarCollapsed(state.sidebarCollapsed);
   initGlobalListeners();
   renderAll();
 })();
