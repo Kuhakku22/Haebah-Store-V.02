@@ -141,6 +141,7 @@ html[data-theme="dark"] .text-haebah { color: #F2DFBA; }
 .nav-item {
   border-left: 3px solid transparent;
   transition: all 0.16s ease;
+  position: relative;
 }
 .nav-item.active {
   background: linear-gradient(90deg, rgba(200, 157, 84, 0.24) 0%, rgba(200, 157, 84, 0.05) 100%);
@@ -150,6 +151,135 @@ html[data-theme="dark"] .text-haebah { color: #F2DFBA; }
 .nav-item:hover:not(.active) {
   background-color: rgba(255, 255, 255, 0.07);
   color: #FFFFFF;
+}
+
+/* Collapsible Desktop Icon-Only Sidebar */
+#sidebar {
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+  #sidebar.sidebar-collapsed {
+    width: 76px;
+  }
+  #sidebar.sidebar-collapsed .sidebar-hide-collapsed {
+    display: none !important;
+  }
+  #sidebar.sidebar-collapsed .sidebar-brand-wrap {
+    padding-left: 0;
+    padding-right: 0;
+    justify-content: center;
+  }
+  #sidebar.sidebar-collapsed .sidebar-role-wrap {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  #sidebar.sidebar-collapsed .sidebar-role-card {
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #sidebar.sidebar-collapsed #openRoleModalBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    margin-top: 0;
+  }
+  #sidebar.sidebar-collapsed #sidebarNav {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+    overflow: visible;
+  }
+  #sidebar.sidebar-collapsed .nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    width: 52px;
+    height: 44px;
+    margin-left: auto;
+    margin-right: auto;
+    border-left-width: 0;
+    border-radius: 12px;
+  }
+  #sidebar.sidebar-collapsed .nav-item.active {
+    background: linear-gradient(135deg, rgba(200, 157, 84, 0.30) 0%, rgba(200, 157, 84, 0.14) 100%);
+    box-shadow: inset 0 0 0 1px rgba(200, 157, 84, 0.45);
+  }
+  #sidebar.sidebar-collapsed .nav-badge-pill {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    margin-left: 0;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #sidebar.sidebar-collapsed .nav-divider {
+    padding: 0;
+    margin: 10px 8px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 0;
+    overflow: hidden;
+  }
+  #sidebar.sidebar-collapsed .sidebar-footer-wrap {
+    padding: 0.75rem 0.625rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #sidebar.sidebar-collapsed #sidebarThemeBtn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  #sidebar.sidebar-collapsed .sidebar-erp-badge {
+    justify-content: center;
+  }
+
+  /* Floating Tooltip on Hover when Sidebar is Collapsed */
+  #sidebar.sidebar-collapsed [data-tooltip] {
+    position: relative;
+  }
+  #sidebar.sidebar-collapsed [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    background: #1B110C;
+    color: #F8E7C3;
+    border: 1px solid rgba(200, 157, 84, 0.45);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 80;
+  }
+  #sidebar.sidebar-collapsed [data-tooltip]:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+/* Hide subtle scrollbar on horizontal category chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Tier Switcher */
