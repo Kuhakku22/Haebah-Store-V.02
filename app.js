@@ -884,8 +884,8 @@
         <!-- Quick Boutique Status Strip -->
         <div class="rounded-2xl bg-gradient-to-r from-[#271912] via-[#3B281E] to-[#4E3528] haebah-pattern text-white px-4 py-3.5 border border-amber-400/25 shadow-md flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center shrink-0">
-              <i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i>
+            <div class="w-10 h-10 rounded-xl border border-amber-400/50 overflow-hidden shrink-0 shadow-md bg-[#1C1410]">
+              <img src="./logo-icon-192.png" alt="HAEBAH" class="w-full h-full object-cover" />
             </div>
             <div class="min-w-0">
               <div class="text-[11px] text-amber-200/80 font-semibold uppercase tracking-wider">Shift Aktif • ${escapeHtml(state.role === 'owner' ? state.userName : state.staffName)}</div>
@@ -2133,7 +2133,8 @@
 
   function openReceiptModal(tx) {
     const lines = [
-      `<div class="text-center border-b border-dashed border-stone-400 pb-2 mb-2">`,
+      `<div class="text-center border-b border-dashed border-stone-400 pb-2.5 mb-2">`,
+      `<img src="./logo-icon-192.png" alt="HAEBAH" class="w-10 h-10 rounded-lg mx-auto mb-1.5 object-cover border border-stone-300" />`,
       `<div class="font-extrabold text-sm tracking-wider">HAEBAH OFFICIAL STORE</div>`,
       `<div class="text-[10px]">Wear Your Dignity &bull; Pasuruan</div>`,
       `<div class="text-[10px] mt-1">${escapeHtml(tx.id)}</div>`,
