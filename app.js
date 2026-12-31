@@ -5,6 +5,7 @@
   // 1. INITIAL DATA & STATE (HAEBAH OFFICIAL STORE — v2.1 PRO UI/UX)
   // =========================================================================
   const STORAGE_KEY = 'haebah_pos_erp_state_v2';
+  const SESSION_KEY = 'haebah_pos_auth_session_v2';
 
   const DEFAULT_PRODUCTS = [
     { id: 'p1', sku: 'HBH-PC-001', name: 'Peci Bib Syeh (Habaib)', category: 'Kopyah / Peci', hpp: 16500, retail: 30000, reseller: 25000, wholesale: 22000, stock: 86, minStock: 20, image: '' },
@@ -202,6 +203,8 @@
       theme: 'light', // 'light' | 'dark'
       sidebarCollapsed: false, // desktop mini icon-only sidebar
       posLayout: 'grid', // 'grid' | 'compact'
+      ownerPin: '1234',
+      staffPin: '0000',
       role: 'owner', // 'owner' | 'staff'
       userName: 'Owner Haebah Official',
       staffName: 'Kasir Shift 1 (Aisyah)',
@@ -254,6 +257,170 @@
   let activeCharts = [];
   let modalSelectedRole = state.role;
   let mobileCartOpen = false;
+  let isAuthenticated = false;
+  let loginSelectedRole = 'owner';
+  let loginPinBuffer = '';
+
+  function getStoredSession() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function setStoredSession(role, staffName) {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        role,
+        staffName: staffName || state.staffName,
+        loggedInAt: new Date().toISOString()
+      }));
+    } catch (e) {}
+  }
+
+  function clearStoredSession() {
+    try {
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch (e) {}
+  }
+
+  function getExpectedPin(role) {
+    return role === 'owner' ? String(state.ownerPin || '1234') : String(state.staffPin || '0000');
+  }
+
+  function updateLoginUI() {
+    const ownerBtn = document.getElementById('loginRoleOwnerBtn');
+    const staffBtn = document.getElementById('loginRoleStaffBtn');
+    const ownerCheck = document.getElementById('loginOwnerCheck');
+    const staffCheck = document.getElementById('loginStaffCheck');
+    const staffWrap = document.getElementById('loginStaffNameWrap');
+    const hintEl = document.getElementById('loginDefaultHint');
+
+    if (loginSelectedRole === 'owner') {
+      ownerBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50/70 transition flex flex-col gap-1.5 shadow-sm';
+      staffBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-300 transition flex flex-col gap-1.5';
+      ownerCheck.classList.remove('hidden');
+      ownerCheck.classList.add('flex');
+      staffCheck.classList.add('hidden');
+      staffCheck.classList.remove('flex');
+      staffWrap.classList.add('hidden');
+    } else {
+      ownerBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-300 transition flex flex-col gap-1.5';
+      staffBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 transition flex flex-col gap-1.5 shadow-sm';
+      staffCheck.classList.remove('hidden');
+      staffCheck.classList.add('flex');
+      ownerCheck.classList.add('hidden');
+      ownerCheck.classList.remove('flex');
+      staffWrap.classList.remove('hidden');
+    }
+
+    if (hintEl) {
+      const expected = getExpectedPin(loginSelectedRole);
+      const isDefault = (loginSelectedRole === 'owner' && expected === '1234') || (loginSelectedRole === 'staff' && expected === '0000');
+      if (isDefault) {
+        hintEl.textContent = `Demo: ${expected}`;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.classList.add('hidden');
+      }
+    }
+
+    renderLoginPinDots(false);
+  }
+
+  function renderLoginPinDots(isError = false) {
+    const expectedLen = getExpectedPin(loginSelectedRole).length;
+    document.querySelectorAll('[data-pin-dot]').forEach(dot => {
+      const idx = Number(dot.dataset.pinDot);
+      dot.classList.remove('filled', 'error', 'opacity-40', 'hidden');
+      if (idx >= Math.max(4, expectedLen)) {
+        dot.classList.add('hidden');
+      } else if (idx < loginPinBuffer.length) {
+        dot.classList.add(isError ? 'error' : 'filled');
+      } else if (idx >= expectedLen) {
+        dot.classList.add('opacity-40');
+      }
+    });
+  }
+
+  function showLoginScreen() {
+    isAuthenticated = false;
+    loginPinBuffer = '';
+    loginSelectedRole = state.role || 'owner';
+    document.getElementById('loginStaffNameInput').value = state.staffName || 'Kasir Shift 1 (Aisyah)';
+    document.getElementById('loginPinError').classList.add('hidden');
+    document.getElementById('appShell').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('flex');
+    document.getElementById('mobileBottomNav').classList.add('hidden');
+    document.getElementById('mobileFloatingCartBar').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    updateLoginUI();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function enterAppAfterAuth() {
+    isAuthenticated = true;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    document.getElementById('appShell').classList.add('flex');
+    document.getElementById('mobileBottomNav').classList.remove('hidden');
+    renderAll();
+  }
+
+  function attemptLoginSubmit() {
+    const expected = getExpectedPin(loginSelectedRole);
+    const errEl = document.getElementById('loginPinError');
+    const dotsWrap = document.getElementById('loginPinDotsWrap');
+
+    if (loginPinBuffer !== expected) {
+      renderLoginPinDots(true);
+      errEl.classList.remove('hidden');
+      dotsWrap.classList.remove('animate-pin-shake');
+      void dotsWrap.offsetWidth;
+      dotsWrap.classList.add('animate-pin-shake');
+      setTimeout(() => {
+        loginPinBuffer = '';
+        renderLoginPinDots(false);
+      }, 420);
+      return;
+    }
+
+    errEl.classList.add('hidden');
+    state.role = loginSelectedRole;
+    if (loginSelectedRole === 'staff') {
+      const sName = document.getElementById('loginStaffNameInput').value.trim();
+      if (sName) state.staffName = sName;
+      if (['dashboard', 'products', 'accounting'].includes(state.activeTab)) {
+        state.activeTab = 'pos';
+      }
+    }
+    saveState();
+    setStoredSession(state.role, state.staffName);
+    loginPinBuffer = '';
+    enterAppAfterAuth();
+    showToast(state.role === 'owner' ? 'Selamat datang, Owner Haebah Official!' : `Shift aktif: ${state.staffName}`);
+  }
+
+  function pushLoginPinDigit(digit) {
+    if (!/^\d$/.test(digit) || loginPinBuffer.length >= 6) return;
+    document.getElementById('loginPinError').classList.add('hidden');
+    loginPinBuffer += digit;
+    renderLoginPinDots(false);
+    const expected = getExpectedPin(loginSelectedRole);
+    if (loginPinBuffer.length === expected.length && loginPinBuffer === expected) {
+      setTimeout(attemptLoginSubmit, 120);
+    }
+  }
+
+  function lockAndLogout() {
+    closeMobileSidebar();
+    closeMobileCartDrawer();
+    closeRoleModal();
+    clearStoredSession();
+    showLoginScreen();
+    showToast('Layar dikunci. Silakan masukkan PIN untuk masuk kembali.');
+  }
 
   // =========================================================================
   // 2. THEME & VISUAL HELPERS
@@ -267,11 +434,13 @@
 
     const topIcon = document.getElementById('topThemeIcon');
     const sideIcon = document.getElementById('sidebarThemeIcon');
+    const loginIcon = document.getElementById('loginThemeIcon');
     const sideLabel = document.getElementById('sidebarThemeLabel');
     const sidePill = document.getElementById('sidebarThemePill');
 
     if (topIcon) topIcon.setAttribute('data-lucide', t === 'dark' ? 'sun' : 'moon');
     if (sideIcon) sideIcon.setAttribute('data-lucide', t === 'dark' ? 'sun' : 'moon');
+    if (loginIcon) loginIcon.setAttribute('data-lucide', t === 'dark' ? 'sun' : 'moon');
     if (sideLabel) sideLabel.textContent = t === 'dark' ? 'Mode Terang' : 'Mode Gelap';
     if (sidePill) sidePill.textContent = t === 'dark' ? 'ON' : 'OFF';
 
@@ -2086,9 +2255,15 @@
     const resetBtn = document.getElementById('resetDemoDataBtn');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        const currentTheme = state.theme;
+        const keepTheme = state.theme;
+        const keepOwnerPin = state.ownerPin;
+        const keepStaffPin = state.staffPin;
+        const keepCollapsed = state.sidebarCollapsed;
         state = createSeedState();
-        state.theme = currentTheme;
+        state.theme = keepTheme;
+        state.ownerPin = keepOwnerPin;
+        state.staffPin = keepStaffPin;
+        state.sidebarCollapsed = keepCollapsed;
         saveState();
         renderAll();
         showToast('Data demo Haebah Official Store berhasil direset ke kondisi awal');
@@ -2104,6 +2279,21 @@
     document.getElementById('rolePinInput').value = '';
     document.getElementById('rolePinError').classList.add('hidden');
     document.getElementById('staffNameInput').value = state.staffName;
+    const pinSettings = document.getElementById('ownerPinSettingsBox');
+    if (pinSettings) {
+      if (state.role === 'owner') {
+        pinSettings.classList.remove('hidden');
+        document.getElementById('newOwnerPinInput').value = '';
+        document.getElementById('newStaffPinInput').value = '';
+      } else {
+        pinSettings.classList.add('hidden');
+      }
+    }
+    const fillBtn = document.getElementById('fillDemoPinBtn');
+    if (fillBtn) {
+      const isDefault = state.ownerPin === '1234' && state.staffPin === '0000';
+      fillBtn.classList.toggle('hidden', !isDefault);
+    }
     updateRoleModalCards();
     const m = document.getElementById('roleModal');
     m.classList.remove('hidden');
@@ -2306,6 +2496,38 @@
 
     document.getElementById('topThemeToggleBtn').addEventListener('click', toggleTheme);
     document.getElementById('sidebarThemeBtn').addEventListener('click', toggleTheme);
+    document.getElementById('loginThemeToggleBtn').addEventListener('click', toggleTheme);
+
+    document.getElementById('sidebarLogoutBtn').addEventListener('click', lockAndLogout);
+    document.getElementById('topLogoutBtn').addEventListener('click', lockAndLogout);
+
+    // Login Screen listeners
+    document.getElementById('loginRoleOwnerBtn').addEventListener('click', () => {
+      loginSelectedRole = 'owner';
+      loginPinBuffer = '';
+      document.getElementById('loginPinError').classList.add('hidden');
+      updateLoginUI();
+    });
+    document.getElementById('loginRoleStaffBtn').addEventListener('click', () => {
+      loginSelectedRole = 'staff';
+      loginPinBuffer = '';
+      document.getElementById('loginPinError').classList.add('hidden');
+      updateLoginUI();
+    });
+    document.querySelectorAll('[data-pin-key]').forEach(btn => {
+      btn.addEventListener('click', () => pushLoginPinDigit(btn.dataset.pinKey));
+    });
+    document.getElementById('loginPinClearBtn').addEventListener('click', () => {
+      loginPinBuffer = '';
+      document.getElementById('loginPinError').classList.add('hidden');
+      renderLoginPinDots(false);
+    });
+    document.getElementById('loginPinBackBtn').addEventListener('click', () => {
+      loginPinBuffer = loginPinBuffer.slice(0, -1);
+      document.getElementById('loginPinError').classList.add('hidden');
+      renderLoginPinDots(false);
+    });
+    document.getElementById('loginSubmitBtn').addEventListener('click', attemptLoginSubmit);
 
     document.getElementById('openMobileCartBtn').addEventListener('click', openMobileCartDrawer);
     document.getElementById('closeMobileCartBtn').addEventListener('click', closeMobileCartDrawer);
@@ -2318,14 +2540,15 @@
     document.getElementById('selectOwnerCard').addEventListener('click', () => { modalSelectedRole = 'owner'; updateRoleModalCards(); });
     document.getElementById('selectStaffCard').addEventListener('click', () => { modalSelectedRole = 'staff'; updateRoleModalCards(); });
     document.getElementById('fillDemoPinBtn').addEventListener('click', () => {
-      document.getElementById('rolePinInput').value = modalSelectedRole === 'owner' ? '1234' : '0000';
+      document.getElementById('rolePinInput').value = getExpectedPin(modalSelectedRole);
       document.getElementById('rolePinError').classList.add('hidden');
     });
 
     document.getElementById('confirmRoleSwitchBtn').addEventListener('click', () => {
       const pin = document.getElementById('rolePinInput').value.trim();
-      const expected = modalSelectedRole === 'owner' ? '1234' : '0000';
+      const expected = getExpectedPin(modalSelectedRole);
       if (pin !== expected) {
+        document.getElementById('rolePinError').textContent = 'PIN salah! Masukkan PIN keamanan yang sesuai.';
         document.getElementById('rolePinError').classList.remove('hidden');
         return;
       }
@@ -2335,9 +2558,35 @@
         if (sName) state.staffName = sName;
       }
       saveState();
+      setStoredSession(state.role, state.staffName);
       closeRoleModal();
       renderAll();
       showToast(state.role === 'owner' ? 'Mode Owner aktif (Akses ERP Penuh)' : `Mode Karyawan aktif (${state.staffName})`);
+    });
+
+    document.getElementById('saveCustomPinsBtn').addEventListener('click', () => {
+      if (state.role !== 'owner') return;
+      const newOwner = document.getElementById('newOwnerPinInput').value.trim();
+      const newStaff = document.getElementById('newStaffPinInput').value.trim();
+      if (!newOwner && !newStaff) {
+        showToast('Isi PIN baru Owner dan/atau Kasir terlebih dahulu (4–6 angka).', 'warning');
+        return;
+      }
+      if (newOwner && !/^\d{4,6}$/.test(newOwner)) {
+        showToast('PIN Owner harus berupa 4 hingga 6 digit angka!', 'error');
+        return;
+      }
+      if (newStaff && !/^\d{4,6}$/.test(newStaff)) {
+        showToast('PIN Kasir harus berupa 4 hingga 6 digit angka!', 'error');
+        return;
+      }
+      if (newOwner) state.ownerPin = newOwner;
+      if (newStaff) state.staffPin = newStaff;
+      saveState();
+      document.getElementById('newOwnerPinInput').value = '';
+      document.getElementById('newStaffPinInput').value = '';
+      closeRoleModal();
+      showToast('PIN keamanan baru berhasil disimpan!');
     });
 
     // Receipt modal
@@ -2501,8 +2750,34 @@
       showToast(`Beban ${rp(amount)} berhasil dicatat ke Jurnal PSAK EMKM!`);
     });
 
-    // Desktop keyboard shortcuts: "/" to search POS, Ctrl+B to collapse sidebar, Esc to close modals
+    // Keyboard shortcuts: Login PIN typing when locked; "/", Ctrl+B, Esc when unlocked
     document.addEventListener('keydown', e => {
+      if (!isAuthenticated) {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === 'INPUT' && document.activeElement?.id === 'loginStaffNameInput') {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.activeElement.blur();
+          }
+          return;
+        }
+        if (/^\d$/.test(e.key)) {
+          e.preventDefault();
+          pushLoginPinDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          loginPinBuffer = loginPinBuffer.slice(0, -1);
+          document.getElementById('loginPinError').classList.add('hidden');
+          renderLoginPinDots(false);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          attemptLoginSubmit();
+        } else if (e.key === 'Escape') {
+          loginPinBuffer = '';
+          renderLoginPinDots(false);
+        }
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
         e.preventDefault();
         if (window.innerWidth >= 1024) toggleDesktopSidebar();
@@ -2522,20 +2797,32 @@
       }
     });
 
-    // Live clock
+    // Live clock (topbar & login screen)
     function updateClock() {
+      const now = new Date();
       const span = document.querySelector('#liveClock span');
       if (span) {
-        span.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        span.textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      const loginClock = document.getElementById('loginClock');
+      if (loginClock) {
+        loginClock.textContent = now.toLocaleString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
       }
     }
     updateClock();
-    setInterval(updateClock, 60000);
+    setInterval(updateClock, 30000);
   }
 
-  // Boot
+  // Boot (Enforce sessionStorage login gate on every new browser/tab session)
   applyTheme(state.theme);
   applySidebarCollapsed(state.sidebarCollapsed);
   initGlobalListeners();
-  renderAll();
+  const activeSession = getStoredSession();
+  if (activeSession && (activeSession.role === 'owner' || activeSession.role === 'staff')) {
+    state.role = activeSession.role;
+    if (activeSession.staffName) state.staffName = activeSession.staffName;
+    enterAppAfterAuth();
+  } else {
+    showLoginScreen();
+  }
 })();
