@@ -15,6 +15,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -32,9 +33,9 @@
 
     <!-- Top Glass Bar -->
     <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5 flex items-center justify-between gap-3">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-amber-400/35 text-amber-200 text-[11px] font-bold shadow">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-amber-400/35 text-amber-200 text-[11px] font-bold shadow">
         <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-        HAEBAH POS &amp; ERP v2.1
+        HAEBAH POS &amp; ERP v2.2 PRO
       </div>
       <div class="flex items-center gap-2">
         <div id="loginClock" class="hidden sm:inline-flex items-center text-[11px] font-mono text-amber-100/90 bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15"></div>
@@ -181,7 +182,7 @@
             <span id="sidebarRoleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
               <i data-lucide="crown" class="w-3 h-3"></i> MODE OWNER
             </span>
-            <span class="text-[10px] text-amber-200/60 font-mono">v2.1 PRO</span>
+            <span class="text-[10px] text-amber-200/60 font-mono">v2.2 PRO</span>
           </div>
           <div id="sidebarUserName" class="sidebar-hide-collapsed text-xs font-semibold text-white truncate">Owner Haebah Official</div>
           <div id="sidebarRoleDesc" class="sidebar-hide-collapsed text-[11px] text-stone-400 mt-0.5">Akses Penuh POS, HPP &amp; Akuntansi</div>
@@ -405,8 +406,18 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-5 overflow-y-auto">
+      <div class="p-5 overflow-y-auto space-y-3">
         <div id="receiptPrintArea" class="receipt-paper p-4 rounded-xl text-xs leading-relaxed"></div>
+        <!-- Optional WhatsApp number input inside receipt modal -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="phone" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="receiptWaPhoneInput" type="tel" placeholder="No. WA pembeli (misal: 08123456789)" class="w-full pl-8 pr-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button id="sendWaReceiptBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition shadow-sm">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Kirim WA
+          </button>
+        </div>
       </div>
       <div class="px-5 py-3.5 border-t border-stone-200 bg-stone-50 flex gap-2">
         <button id="copyReceiptBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 flex items-center justify-center gap-1.5">
@@ -461,14 +472,18 @@
             <input id="prodSku" type="text" required placeholder="HBH-PC-007" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Kategori Busana</label>
-            <select id="prodCategory" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
-              <option value="Kopyah / Peci">Kopyah / Peci</option>
-              <option value="Abaya &amp; Gamis">Abaya &amp; Gamis</option>
-              <option value="Kemko &amp; Koko">Kemko &amp; Koko</option>
-              <option value="Sarung &amp; Perlengkapan">Sarung &amp; Perlengkapan</option>
-            </select>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Kode Barcode (Opsional)</label>
+            <input id="prodBarcode" type="text" placeholder="Kosongkan = sama dengan SKU" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-mono" />
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Kategori Busana</label>
+          <select id="prodCategory" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+            <option value="Kopyah / Peci">Kopyah / Peci</option>
+            <option value="Abaya &amp; Gamis">Abaya &amp; Gamis</option>
+            <option value="Kemko &amp; Koko">Kemko &amp; Koko</option>
+            <option value="Sarung &amp; Perlengkapan">Sarung &amp; Perlengkapan</option>
+          </select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Produk / Varian</label>
@@ -588,6 +603,89 @@
         <div class="pt-2 flex justify-end gap-2">
           <button type="button" id="cancelExpenseModalBtn" class="px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100">Batal</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-haebah hover:bg-haebah-dark text-amber-100 text-xs font-bold">Simpan ke Jurnal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Barcode / QR Camera Scanner -->
+  <div id="scannerModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="modal-card rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-haebah-dark haebah-pattern text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="scan-barcode" class="w-5 h-5 text-amber-300"></i>
+          <div>
+            <h3 class="text-sm font-bold text-amber-100">Scan Barcode / QR Produk</h3>
+            <p class="text-[11px] text-stone-300">Arahkan kamera ke barcode atau ketik SKU</p>
+          </div>
+        </div>
+        <button id="closeScannerModalBtn" type="button" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="barcodeReaderBox" class="w-full min-h-[220px] rounded-2xl overflow-hidden bg-stone-950 border-2 border-amber-400/50 flex items-center justify-center text-stone-400 text-xs relative">
+          <div id="scannerStatusText" class="text-center px-4 space-y-2">
+            <i data-lucide="camera" class="w-8 h-8 mx-auto text-amber-300/70"></i>
+            <div>Menyiapkan kamera scanner...</div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="manualBarcodeInput" type="text" placeholder="Atau ketik / scan USB kode SKU (misal HBH-PC-001)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button id="manualBarcodeSubmitBtn" type="button" class="px-4 py-2.5 rounded-xl bg-haebah hover:bg-haebah-dark text-amber-100 text-xs font-bold shrink-0">Tambah</button>
+        </div>
+        <div class="text-[11px] text-stone-500 bg-stone-50 border border-stone-200 rounded-xl p-3">
+          <strong>Tips:</strong> Selain kamera HP, alat <strong>Barcode Scanner USB/Bluetooth</strong> juga bisa langsung dipakai di kotak pencarian Kasir POS!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Bayar / Cicil Piutang (Kasbon Reseller & Grosir) -->
+  <div id="payDebtModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/65 backdrop-blur-[2px] p-4">
+    <div class="modal-card rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-haebah-dark haebah-pattern text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-amber-100">Catat Pembayaran / Cicilan Piutang</h3>
+          <p id="payDebtSubtitle" class="text-[11px] text-stone-300">Pelunasan otomatis tercatat di Jurnal PSAK EMKM</p>
+        </div>
+        <button id="closePayDebtModalBtn" type="button" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="payDebtForm" class="p-5 space-y-4">
+        <input type="hidden" id="payDebtTxId" />
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1 text-xs">
+          <div class="flex justify-between"><span class="text-stone-600">Pelanggan / Reseller:</span><strong id="payDebtCustomer" class="text-stone-900"></strong></div>
+          <div class="flex justify-between"><span class="text-stone-600">Total Tagihan:</span><strong id="payDebtTotal" class="text-stone-900"></strong></div>
+          <div class="flex justify-between"><span class="text-stone-600">Sisa Piutang:</span><strong id="payDebtRemaining" class="text-red-700 text-sm"></strong></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-stone-700">Nominal Dibayar (Rp)</label>
+            <button id="payDebtFullBtn" type="button" class="text-[11px] font-bold text-emerald-700 hover:underline">Isi Lunas Semua</button>
+          </div>
+          <input id="payDebtAmountInput" type="number" min="1000" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-extrabold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Metode Bayar</label>
+            <select id="payDebtMethod" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs bg-white font-semibold">
+              <option value="Tunai">Tunai (1-101 Kas)</option>
+              <option value="Transfer Bank">Transfer Bank (1-102)</option>
+              <option value="QRIS">QRIS (1-102)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Catatan</label>
+            <input id="payDebtNote" type="text" placeholder="Contoh: Cicilan ke-2" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs" />
+          </div>
+        </div>
+        <div class="pt-1 flex justify-end gap-2">
+          <button type="button" id="cancelPayDebtModalBtn" class="px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4"></i> Simpan Pembayaran
+          </button>
         </div>
       </form>
     </div>
