@@ -1,0 +1,17 @@
+{
+  "name": "HAEBAH POS & ERP — Sistem Kasir & Manajemen Toko",
+  "short_name": "HAEBAH POS",
+  "description": "Sistem Kasir 3 Tier Harga (Eceran, Reseller, Grosir), Rekap Per Harga & Akuntansi ERP PSAK EMKM untuk Haebah Official Store.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#3B281E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
