@@ -20,13 +20,149 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-3 sm:px-0"></div>
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-3 sm:px-0"></div>
+
+  <!-- LOGIN GATE SCREEN (Always shown on new browser/tab session) -->
+  <section id="loginScreen" class="login-overlay fixed inset-0 z-[80] overflow-y-auto flex items-stretch">
+    <div class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left Hero Brand Panel (Desktop) / Compact Top Banner (Mobile) -->
+      <div class="login-hero-panel relative lg:col-span-6 xl:col-span-7 flex flex-col justify-between p-5 sm:p-8 lg:p-12 overflow-hidden min-h-[200px] sm:min-h-[240px] lg:min-h-screen">
+        <!-- Background Brand Artwork -->
+        <img src="./logo-full.jpg" alt="HAEBAH Official Store — Wear your Dignity" class="absolute inset-0 w-full h-full object-cover object-center opacity-90 lg:opacity-95" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-black/80 lg:from-black/55 lg:via-black/15 lg:to-black/80"></div>
+
+        <!-- Top Strip on Hero -->
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-amber-400/35 text-amber-200 text-[11px] font-bold">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+            HAEBAH POS &amp; ERP v2.1
+          </div>
+          <div id="loginClock" class="text-[11px] font-mono text-amber-100/90 bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15"></div>
+        </div>
+
+        <!-- Bottom Copy on Hero (Desktop focus) -->
+        <div class="relative z-10 hidden lg:block space-y-3 max-w-lg">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/30 text-amber-200 text-[11px] font-semibold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Sistem Kasir &amp; Akuntansi PSAK EMKM
+          </div>
+          <h2 class="font-brand text-3xl xl:text-4xl font-bold text-amber-100 leading-tight drop-shadow">
+            Kelola Transaksi, Stok &amp; Keuangan Toko dalam Satu Layar.
+          </h2>
+          <p class="text-xs text-stone-200/85 leading-relaxed">
+            Dilengkapi 3 tingkat harga (Eceran, Reseller, Grosir), Rekap Per Harga otomatis, serta kontrol akses terpisah untuk Owner dan Karyawan Kasir.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Login Form & PIN Keypad -->
+      <div class="lg:col-span-6 xl:col-span-5 flex flex-col justify-center items-center p-5 sm:p-8 lg:p-10 relative bg-[var(--bg-app)]">
+        <!-- Theme Toggle Corner Button -->
+        <button id="loginThemeToggleBtn" type="button" title="Ganti Tema Terang / Gelap" class="absolute top-4 right-4 p-2.5 rounded-xl border border-theme bg-white hover:bg-stone-100 text-theme-secondary transition flex items-center justify-center shadow-sm">
+          <i id="loginThemeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <div class="w-full max-w-md space-y-5">
+          <!-- Title -->
+          <div class="text-center lg:text-left space-y-1">
+            <div class="inline-flex lg:hidden items-center justify-center w-12 h-12 rounded-2xl border border-gold/80 overflow-hidden shadow-md mb-1 bg-[#1C1410]">
+              <img src="./logo-icon-192.png" alt="HAEBAH" class="w-full h-full object-cover" />
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-theme-primary tracking-tight">Masuk ke Sistem Kasir</h1>
+            <p class="text-xs text-theme-muted">Pilih profil pengguna lalu masukkan PIN keamanan Anda</p>
+          </div>
+
+          <!-- Role Selector Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <button id="loginRoleOwnerBtn" type="button" class="text-left p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50/70 transition flex flex-col gap-1.5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-haebah text-amber-200 flex items-center justify-center shadow-sm">
+                  <i data-lucide="crown" class="w-4 h-4"></i>
+                </div>
+                <span id="loginOwnerCheck" class="w-5 h-5 rounded-full bg-amber-500 text-stone-950 flex items-center justify-center">
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                </span>
+              </div>
+              <div class="font-extrabold text-sm text-stone-900">Owner / Pemilik</div>
+              <div class="text-[11px] text-stone-500 leading-snug">Akses penuh POS, HPP &amp; Akuntansi</div>
+            </button>
+
+            <button id="loginRoleStaffBtn" type="button" class="text-left p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-300 transition flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="badge-check" class="w-4 h-4"></i>
+                </div>
+                <span id="loginStaffCheck" class="w-5 h-5 rounded-full bg-emerald-600 text-white items-center justify-center hidden">
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                </span>
+              </div>
+              <div class="font-extrabold text-sm text-stone-900">Karyawan / Kasir</div>
+              <div class="text-[11px] text-stone-500 leading-snug">Kasir POS, Rekap Harga &amp; Stok</div>
+            </button>
+          </div>
+
+          <!-- Staff Shift Name (Shown only when Staff selected) -->
+          <div id="loginStaffNameWrap" class="hidden">
+            <label class="block text-xs font-bold text-stone-700 mb-1">Nama Kasir / Karyawan Shift</label>
+            <input id="loginStaffNameInput" type="text" placeholder="Contoh: Kasir Shift 1 (Aisyah)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <!-- PIN Display & Keypad Card -->
+          <div class="card-surface p-4 sm:p-5 space-y-4">
+            <div class="text-center space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-stone-500">
+                <span>PIN Keamanan (4–6 Digit)</span>
+                <span id="loginDefaultHint" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Demo: 1234</span>
+              </div>
+
+              <!-- PIN Dots Row -->
+              <div id="loginPinDotsWrap" class="flex items-center justify-center gap-3 py-3 rounded-xl bg-stone-50 border border-stone-200">
+                <span class="pin-dot" data-pin-dot="0"></span>
+                <span class="pin-dot" data-pin-dot="1"></span>
+                <span class="pin-dot" data-pin-dot="2"></span>
+                <span class="pin-dot" data-pin-dot="3"></span>
+                <span class="pin-dot opacity-40" data-pin-dot="4"></span>
+                <span class="pin-dot opacity-40" data-pin-dot="5"></span>
+              </div>
+              <p id="loginPinError" class="text-xs font-semibold text-red-600 hidden">PIN tidak sesuai! Silakan periksa kembali.</p>
+            </div>
+
+            <!-- Touch & Keyboard Numeric Keypad -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-pin-key="1" class="keypad-btn h-12 rounded-xl text-base font-extrabold">1</button>
+              <button type="button" data-pin-key="2" class="keypad-btn h-12 rounded-xl text-base font-extrabold">2</button>
+              <button type="button" data-pin-key="3" class="keypad-btn h-12 rounded-xl text-base font-extrabold">3</button>
+              <button type="button" data-pin-key="4" class="keypad-btn h-12 rounded-xl text-base font-extrabold">4</button>
+              <button type="button" data-pin-key="5" class="keypad-btn h-12 rounded-xl text-base font-extrabold">5</button>
+              <button type="button" data-pin-key="6" class="keypad-btn h-12 rounded-xl text-base font-extrabold">6</button>
+              <button type="button" data-pin-key="7" class="keypad-btn h-12 rounded-xl text-base font-extrabold">7</button>
+              <button type="button" data-pin-key="8" class="keypad-btn h-12 rounded-xl text-base font-extrabold">8</button>
+              <button type="button" data-pin-key="9" class="keypad-btn h-12 rounded-xl text-base font-extrabold">9</button>
+              <button type="button" id="loginPinClearBtn" class="keypad-btn h-12 rounded-xl text-xs font-bold text-stone-500">Hapus</button>
+              <button type="button" data-pin-key="0" class="keypad-btn h-12 rounded-xl text-base font-extrabold">0</button>
+              <button type="button" id="loginPinBackBtn" class="keypad-btn h-12 rounded-xl flex items-center justify-center text-stone-600" aria-label="Hapus 1 digit">
+                <i data-lucide="delete" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <button id="loginSubmitBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#3B281E] to-[#563C2E] hover:from-[#271912] hover:to-[#3B281E] text-amber-100 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke HAEBAH POS
+            </button>
+
+            <div class="text-center text-[11px] text-stone-400">
+              Tips: Di laptop/PC, ketik angka PIN langsung di keyboard lalu tekan <strong>Enter</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
 
-  <!-- Main Shell -->
-  <div class="flex flex-1 min-h-screen">
+  <!-- Main Shell (Hidden until authenticated) -->
+  <div id="appShell" class="hidden flex-1 min-h-screen">
 
     <!-- Sidebar -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-68 max-w-[82vw] lg:w-64 bg-haebah-dark haebah-pattern text-stone-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 shadow-2xl lg:shadow-none">
@@ -70,14 +206,18 @@
       <!-- Navigation Links -->
       <nav id="sidebarNav" class="flex-1 overflow-y-auto py-3 px-2.5 space-y-1"></nav>
 
-      <!-- Theme Switch + ERP Footer -->
-      <div class="sidebar-footer-wrap p-4 border-t border-white/10 space-y-2.5">
+      <!-- Theme Switch + Lock/Logout + ERP Footer -->
+      <div class="sidebar-footer-wrap p-4 border-t border-white/10 space-y-2">
         <button id="sidebarThemeBtn" type="button" data-tooltip="Ganti Tema Terang / Gelap" title="Ganti Tema Terang / Gelap" class="w-full py-2 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-stone-200 flex items-center justify-between transition">
           <span class="flex items-center gap-2">
             <i id="sidebarThemeIcon" data-lucide="moon" class="w-4 h-4 text-amber-300 shrink-0"></i>
             <span id="sidebarThemeLabel" class="sidebar-hide-collapsed">Mode Gelap</span>
           </span>
           <span id="sidebarThemePill" class="sidebar-hide-collapsed text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-amber-200 font-mono">OFF</span>
+        </button>
+        <button id="sidebarLogoutBtn" type="button" data-tooltip="Kunci Layar / Keluar" title="Kunci Layar / Keluar" class="w-full py-2 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/25 text-xs font-semibold text-red-200 flex items-center justify-center gap-2 transition">
+          <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-hide-collapsed">Kunci Layar / Keluar</span>
         </button>
         <div class="text-[11px] text-stone-400 space-y-0.5 pt-1">
           <div class="sidebar-erp-badge flex items-center gap-1.5 text-amber-200/85 font-semibold" data-tooltip="Standar PSAK EMKM & ISO 9001" title="Standar PSAK EMKM & ISO 9001">
@@ -116,6 +256,10 @@
           <button id="topRoleSwitchBtn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100">
             <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
             <span id="topRoleLabel" class="max-w-[96px] sm:max-w-none truncate">Owner</span>
+          </button>
+          <!-- Quick Lock / Logout -->
+          <button id="topLogoutBtn" type="button" title="Kunci Layar / Keluar ke Login" class="p-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
           </button>
           <!-- Live Date -->
           <div id="liveClock" class="hidden md:flex items-center gap-1.5 text-xs font-medium text-theme-secondary bg-stone-100 px-3 py-1.5 rounded-full border border-theme">
@@ -233,6 +377,29 @@
         <button id="confirmRoleSwitchBtn" type="button" class="w-full py-2.5 rounded-xl bg-haebah hover:bg-haebah-dark text-amber-100 font-bold text-sm transition flex items-center justify-center gap-2">
           <i data-lucide="log-in" class="w-4 h-4"></i> Aktifkan Mode Terpilih
         </button>
+
+        <!-- Owner PIN Settings Section (Only visible when currently logged in as Owner) -->
+        <div id="ownerPinSettingsBox" class="pt-4 border-t border-stone-200 space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-stone-800 flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-gold"></i> Ubah PIN Keamanan (Khusus Owner)
+            </div>
+            <span class="text-[10px] text-stone-500">4–6 digit angka</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1">PIN Baru Owner</label>
+              <input id="newOwnerPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="4-6 digit" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-mono tracking-widest" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1">PIN Baru Kasir</label>
+              <input id="newStaffPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="4-6 digit" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-mono tracking-widest" />
+            </div>
+          </div>
+          <button id="saveCustomPinsBtn" type="button" class="w-full py-2 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Perubahan PIN
+          </button>
+        </div>
       </div>
     </div>
   </div>
